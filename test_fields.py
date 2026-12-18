@@ -2,7 +2,7 @@
 from unittest import TestCase
 from unittest.mock import Mock
 
-from engine import DENY, PENDING, Engine
+from policy_fixture import DENY, PENDING, Engine
 from privacy_fields import FIELD_GROUP, GROUPS, PROFILE, PUBLIC, match_fields
 
 

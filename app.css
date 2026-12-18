@@ -262,7 +262,12 @@ body:has(#guide[open]){overflow:hidden}
 #privacy-chat{height:296px;overflow-y:auto;display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:15px 1px;scrollbar-width:thin;scrollbar-color:#c4d4e9 transparent}
 .owner-said,.assistant-said{background:#f2f6fc;color:#354b6b;max-width:95%;padding:11px 14px;line-height:1.75;border-radius:3px 14px 14px 14px;overflow-wrap:anywhere;font-size:14px;flex-shrink:0}
 .owner-said{background:#2f68e9;color:white;border-radius:14px 3px 14px 14px;align-self:flex-end;white-space:pre-wrap}
-.assistant-said.thinking{color:var(--sub)}
+.assistant-tip{color:var(--sub);font-size:13px;line-height:1.8;padding:12px 14px;background:#f6f9fe;border-radius:12px}
+.assistant-said>div{white-space:pre-wrap}
+.thinking{display:inline-flex;align-items:center;gap:8px;color:var(--sub);font-size:13px;line-height:1.6;padding:9px 13px;border-radius:14px;background:#f1f6ff}
+.thinking .spinner{color:var(--blue)}
+#messages .thinking{margin-top:14px}
+#toast{max-width:min(480px,calc(100vw - 32px));overflow-wrap:anywhere}
 .result-fields{display:flex;flex-wrap:wrap;gap:5px;font-size:12px;color:#2762ce;justify-content:flex-start;margin-top:8px}
 .result-fields span{background:white;border:1px solid #d9e7fc;border-radius:6px;padding:1px 7px}
 .suggested{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 12px}

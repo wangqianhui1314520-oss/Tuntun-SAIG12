@@ -2,7 +2,7 @@
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 
-from engine import DENY, PENDING, UNKNOWN, Engine
+from policy_fixture import DENY, PENDING, UNKNOWN, Engine
 
 
 PEER, OTHER = "小禾", "阿屿"

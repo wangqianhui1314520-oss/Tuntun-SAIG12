@@ -6,10 +6,10 @@ import threading
 from unittest import TestCase
 from unittest.mock import Mock
 
-from engine import Engine
+from policy_fixture import Engine
 from intent_model import IntentModel
 from privacy_fields import GROUPS, PROFILE
-from server import Demo, PEERS
+from policy_fixture import Demo, PEERS
 
 
 def modes(state):

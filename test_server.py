@@ -5,7 +5,7 @@ import threading
 from unittest import TestCase
 from urllib.parse import urlencode
 
-from server import Demo
+from policy_fixture import Demo
 
 
 class DemoTests(TestCase):

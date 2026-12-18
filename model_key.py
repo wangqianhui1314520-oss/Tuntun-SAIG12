@@ -1,12 +1,13 @@
 """Only the current Windows user can use the local generic credential.
-TUNTUN_API_KEY can also be supplied by the launching process."""
+DEEPSEEK_API_KEY can also be supplied by the launching process."""
 import os
 import sys
 import ctypes as c
 from ctypes import wintypes as w
 from getpass import getpass
 
-TARGET = "Tuntun12/llm.markyin.com/kimi-k3.1-pro"
+# Provider-specific key slot. Never reuse a token issued by another gateway.
+TARGET = "Tuntun12/api.deepseek.com/deepseek-flash"
 
 
 class _Cred(c.Structure):
@@ -18,8 +19,9 @@ class _Cred(c.Structure):
 
 
 def read_key():
-    if os.getenv("TUNTUN_API_KEY"):
-        return os.environ["TUNTUN_API_KEY"].strip()
+    key = os.getenv("DEEPSEEK_API_KEY", "").strip()
+    if key:
+        return key
     if os.name != "nt":
         return ""
     api = c.WinDLL("advapi32", use_last_error=True)
@@ -35,14 +37,14 @@ def read_key():
 
 def configure():
     if os.name != "nt":
-        sys.exit("请通过运行环境提供 TUNTUN_API_KEY。")
+        sys.exit("请通过运行环境提供 DEEPSEEK_API_KEY。")
     api = c.WinDLL("advapi32", use_last_error=True)
     if "--remove" in sys.argv:
         if not api.CredDeleteW(TARGET, 1, 0) and c.get_last_error() != 1168:
             sys.exit("未能移除本地凭据。")
         print("已移除本地凭据，请重启演示。")
         return
-    key = getpass("API key (hidden): ").strip()
+    key = getpass("DeepSeek API key (hidden): ").strip()
     if len(key) < 10 or not key.isascii() or not key.isprintable() or " " in key:
         sys.exit("密钥格式不正确。")
     buf = c.create_string_buffer(key.encode("ascii"))

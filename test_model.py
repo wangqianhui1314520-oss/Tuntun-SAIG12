@@ -6,7 +6,7 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from intent_model import MODEL, IntentModel, ModelHTTPError, mask, parse
-from engine import Engine, DENY, UNKNOWN, PENDING
+from policy_fixture import Engine, DENY, UNKNOWN, PENDING
 
 TEXT = "把地图上的小蓝点分享过来吧，方便导航。"
 

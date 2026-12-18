@@ -70,7 +70,7 @@ class OwnerModelTests(TestCase):
 
     def test_shared_switch_and_budget(self):
         transport = Mock(return_value='{"fields":["age"]}')
-        model = IntentModel("mock", transport)
+        model = IntentModel("mock", transport, call_limit=80)
         model.switch(False)
         self.assertEqual(model.infer_privacy("隐藏年龄"), ())
         transport.assert_not_called()
