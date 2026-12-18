@@ -1,5 +1,10 @@
 'use strict';
 const shapes={
+  mail:'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm-2 2 10 7 10-7',
+  book:'M12 6c-3-2-6-2-10-1v14q5-2 10 1 5-3 10-1V5c-4-1-7-1-10 1Zm0 0v14',
+  card:'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM6 10h4m-4 4h2m6-3h4m-4 4h2',
+  heart:'M12 21 4 13C-2 6 7 0 12 7 17 0 26 6 20 13Z',
+  search:'M18 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5',
   guide:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0Zm-6-4-2.3 5.7L8 16l2.3-5.7L16 8Z',
   chat:'M21 11.5a9 9 0 0 1-9.5 9A10 10 0 0 1 7 19.4L3 21l1.3-4.3A9.05 9.05 0 1 1 21 11.5ZM8 10h8m-8 4h5',
   tune:'M3 6h5m4 0h9M3 12h10m4 0h4M3 18h3m4 0h11M8 4v4m9 2v4m-7 2v4',
@@ -85,7 +90,7 @@ function showGuide(){
  const picked=new Set(['meet']);
  let step=0;
  const steps=[
-  ['资料边界','你好，我是豚豚','在「授权设置」里告诉我，哪些事可以聊，哪些要先问你。默认可以聊爱好，但即使有人猜中手机号，我也不会确认。'],
+  ['资料边界','你好，我是豚豚','在「授权设置」里对隐私助手说“别透露爱好和位置”，两项就会一起保密。你也可以手动决定，哪些信息需要先问过你。'],
   ['逐项确认','一条消息，可以只答应一件事','试着点选上面的示例。真正收到邀请时，在「待我确认」预览每一条回复，再决定是否发出去。'],
   ['双端对话','换到访客端，看看对方收到什么','在「对话」里模拟来信，或点「打开访客端」单独发消息。遇到打扰，可在「防骚扰」中拉黑联系人、限制频率或屏蔽话题。']
  ];
@@ -137,20 +142,103 @@ function heading(){
 }
 const rowHead=(name,right='')=>`<div class="card-head"><h2>${name}</h2>${right}</div>`;
 const hint=msg=>`<div class="hint">${icon('info',16)}<div>${msg}</div></div>`;
-function modes(){
- const names={nickname:'person',hobby:'star',building:'building',phone:'phone',room:'home',schedule:'calendar',location:'pin'};
- const modeLabels={public:'可直接说',ask:'每次问我',private:'不透露'};
- return `<div class="grid settings"><div class="card fields">${rowHead('资料权限',tags('7 项虚构资料','gray'))}
- <div class="table-head"><span>信息与示例值</span><span>对外回复权限</span></div>
- ${s.fields.map(f=>`<div class="fieldrow">${box(names[f.key],['nickname','hobby'].includes(f.key)?'blue':['building','location'].includes(f.key)?'mint':'purple')}<div class="fill"><strong>${f.label}</strong><small>${esc(f.value)}</small></div>
- <div class="modes">${Object.entries(modeLabels).map(([m,l])=>{
+// Privacy assistant state belongs to this owner tab only, not to visitor chat.
+const commonFields=['nickname','hobby','building','phone','room','schedule','location'];
+const groupLabels={'个人资料':'个人','联系方式':'联系','校园信息':'校园','住宿与行踪':'住宿与位置','私密信息':'私密'};
+const fieldIcons={nickname:'person',hobby:'star',building:'building',phone:'phone',room:'home',schedule:'calendar',location:'pin',realname:'person',gender:'person',birthday:'calendar',age:'time',wechat:'chat',qq:'chat',email:'mail',school:'building',major:'book',classroom:'meet',student_id:'card',grades:'book',address:'home',idcard:'card',bank:'pay',health:'heart',family:'meet'};
+const groupColors={'个人资料':'blue','联系方式':'purple','校园信息':'orange','住宿与行踪':'mint','私密信息':'rose'};
+const suggested=['隐藏爱好和位置','联系方式都保密','哪些可以公开？'];
+function blankPrivacy(){return {messages:[],draft:'',group:'常用',matched:[],context:[],query:'',working:false}}
+let privacy=blankPrivacy();
+function fieldRows(){
+ const {group,query,matched}=privacy;
+ const q=query.trim().toLowerCase();
+ let rows=s.fields.filter(f=>q?[f.label,f.group,f.key].some(txt=>txt.toLowerCase().includes(q)):
+  group==='常用'?commonFields.includes(f.key):group==='匹配'?matched.includes(f.key):group===f.group);
+ if(!q&&group==='常用')rows.sort((a,b)=>commonFields.indexOf(a.key)-commonFields.indexOf(b.key));
+ if(!rows.length)return '<p class="nothing">没有找到对应资料，试试其他名称。</p>';
+ const labels={public:'可直接说',ask:'每次问我',private:'不透露'};
+ return rows.map(f=>`<div class="fieldrow" data-field="${f.key}">${box(fieldIcons[f.key]||'lock',groupColors[f.group])}<div class="fill"><strong>${esc(f.label)}</strong><small>${esc(f.value)}</small></div>
+ <div class="modes">${Object.entries(labels).map(([m,l])=>{
  const dis=m==='public'&&!['nickname','hobby'].includes(f.key);
- return `<button data-key="${f.key}" data-mode="${m}" aria-pressed="${m===f.mode}" aria-label="${f.label}：${l}" class="${m===f.mode?m:''}" ${dis?'disabled title="此项需逐次确认或保密"':''}>${dis?icon('lock',12):''}${l}</button>`}).join('')}</div></div>`).join('')}
- ${hint('灰色锁定项不能自动公开。修改规则会让待确认的请求失效，已发出的消息不会撤回。')}</div>
- <div class="stack"><div class="card explain">${art}<div class="pad"><h2>三件事，每次都问你</h2><p>即使上一次你同意过。</p>
- ${[['pay','花钱','核对金额，模拟确认支出'],['meet','见面','确认本次邀约的时间与地点'],['location','位置','楼栋可以分享，和定位一样须逐次确认']].map(([k,t,d])=>`<div class="rule">${box(actions[k][0],actions[k][2])}<div><strong>${t}</strong><small>${d}</small></div></div>`).join('')}
- <button class="primary wide" data-nav="chat">返回对话 ${icon('arrow',17)}</button></div></div>
- <div class="card pad"><h3>${icon('lock',17)} 保密时不核对猜测</h3><p>即使对方只问尾号、要求回答对错，豚豚也不会给出提示。</p></div></div></div>`;
+ return `<button data-key="${f.key}" data-mode="${m}" aria-pressed="${m===f.mode}" aria-label="${esc(f.label)}：${l}" class="${m===f.mode?m:''}" ${dis?'disabled title="此项需逐次确认或保密"':''}>${dis?icon('lock',12):''}${l}</button>`}).join('')}</div></div>`).join('');
+}
+function fieldGroupMenu(){
+ const groups=['常用',...new Set(s.fields.map(f=>f.group))];
+ return groups.map(g=>`<button data-group="${esc(g)}" aria-pressed="${!privacy.query&&g===privacy.group}">${esc(groupLabels[g]||g)}</button>`).join('');
+}
+function updateTable(){
+ if(!$('#field-list'))return;
+ $('#group-menu').innerHTML=fieldGroupMenu();
+ $('#field-list').innerHTML=fieldRows();
+ $('#field-list').scrollTop=0;
+ $('#field-count').textContent=s.fields.filter(f=>f.mode==='private').length+' / '+s.fields.length+' 项保密';
+ const show=privacy.group==='匹配'&&!privacy.query;
+ $('#match-bar').hidden=!show;
+ $('#match-bar span').textContent='本次匹配 · '+privacy.matched.length+' 项';
+}
+function transcript(){
+ const list=privacy.messages.map(m=>{
+  if(m.mine)return `<div class="owner-said">${esc(m.text)}</div>`;
+  const labels=m.matched?.map(key=>s.fields.find(f=>f.key===key)?.label).filter(Boolean)||[];
+  const pills=labels.slice(0,6).map(l=>`<span>${esc(l)}</span>`).join('')+(labels.length>6?`<span>+${labels.length-6}</span>`:'');
+  return `<div class="assistant-said"><div>${esc(m.text)}</div>${labels.length?`<button data-show-fields="${m.matched.join(',')}" class="result-fields" aria-label="查看这 ${labels.length} 项资料">${pills}${icon('arrow',15)}</button>`:''}</div>`;
+ }).join('');
+ return `<div class="assistant-said">想把什么留给自己？告诉我资料名称，我会帮你设为「不透露」。也可以问我现在能公开什么。</div>${list}${privacy.working?'<div class="assistant-said thinking">正在匹配资料…</div>':''}`;
+}
+function modes(){
+ return `<div class="grid settings"><div class="card fields">
+ <div class="card-head"><h2>资料权限 <span id="field-count"></span></h2><label class="field-filter">${icon('search',16)}<input type="search" id="field-filter" maxlength="30" value="${esc(privacy.query)}" placeholder="搜索资料" aria-label="搜索资料"></label></div>
+ <div id="group-menu" aria-label="资料分组"></div>
+ <div id="match-bar" hidden>${icon('spark',15)}<span class="fill"></span><button data-group="常用">返回常用 ${icon('close',14)}</button></div>
+ <div class="table-head"><span>资料与虚构示例</span><span>对外回复权限</span></div>
+ <div id="field-list"></div>
+ ${hint('灰色锁定项不能直接公开。更改权限会撤销待确认请求，已发送的消息不会撤回。')}</div>
+ <div class="privacy-stack">
+ <div class="card privacy-card">
+ <div class="assistant-title"><div><h2>${icon('spark',21)}AI 隐私助手</h2><p>${icon('lock',13)}仅主人可见</p></div>${art}</div>
+ <div class="assistant-body">
+ <div id="privacy-chat" role="log" aria-label="与隐私助手的对话" aria-live="polite">${transcript()}</div>
+ <div class="suggested">${suggested.map((t,i)=>`<button data-suggest="${i}">${t}</button>`).join('')}</div>
+ <form id="privacy-form"><textarea id="privacy-entry" aria-label="隐私助手消息" rows="2" maxlength="300" placeholder="例如：别透露昵称、住处和课表">${esc(privacy.draft)}</textarea>
+ <div><small>只写类型，不填真实信息</small><button type="submit" class="primary" aria-label="发送给隐私助手">${icon('send',16)}发送</button></div></form>
+ </div></div>
+ <div class="card policy-note"><h3>${icon('shield',18)}授权始终由你决定</h3><p>助手只会收紧权限。要重新分享，请在资料列表手动调整。涉及花钱、见面或分享位置，仍需逐次确认。</p></div>
+ </div></div>`;
+}
+function scrollPrivacy(){
+ const log=$('#privacy-chat');if(log)log.scrollTop=log.scrollHeight;
+}
+function showFields(keys){
+ privacy.matched=keys;privacy.group='匹配';privacy.query='';
+ $('#field-filter').value='';
+ updateTable();
+}
+function drawPrivacy(){
+ if(!$('#privacy-chat'))return;
+ $('#privacy-chat').innerHTML=transcript();
+ $('#privacy-form button').disabled=privacy.working;
+ $('#privacy-entry').readOnly=privacy.working;
+ scrollPrivacy();
+}
+async function talkPrivacy(){
+ const text=$('#privacy-entry').value.trim();
+ if(!text)return;
+ privacy.messages.push({mine:true,text});
+ privacy.draft='';$('#privacy-entry').value='';
+ privacy.working=true;drawPrivacy();
+ try{
+  const reply=await api('privacy',{text,context:privacy.context});
+  privacy.messages.push(reply);privacy.context=reply.matched;
+  await refresh();
+  if(reply.matched.length)showFields(reply.matched);
+ }catch(err){
+  privacy.messages.push({text:err.message||'没有收到回复，请检查连接后重试。'});
+  await refresh().catch(()=>{});
+ }finally{
+  privacy.working=false;privacy.messages=privacy.messages.slice(-24);
+  drawPrivacy();$('#privacy-entry')?.focus({preventScroll:true});
+ }
 }
 function messages(){
  if(!s.chat.length)return `<div class="empty intro">${art}<h2>你好，我是豚豚</h2><p>我可以聊聊公开的爱好。<br>需要主人决定的事，我会先问过主人。</p></div>`;
@@ -207,6 +295,7 @@ function scrollChat(){if($('#messages'))$('#messages').scrollTop=$('#messages').
 function render(){
  heading();
  $('#panel').innerHTML=({mode:modes,chat,pending:tickets,guard})[page]();
+ if(page==='mode'){updateTable();scrollPrivacy()}
  timers();scrollChat();
 }
 async function refresh(full=false){
@@ -226,7 +315,9 @@ async function refresh(full=false){
  }else if(page==='guard'){
   const rules=state=>JSON.stringify([state.limit,state.window,state.blocked,state.topics]);
   if(rules(before)!==rules(s))render();
- }else if(page==='pending'||JSON.stringify(before.fields)!==JSON.stringify(s.fields)){
+ }else if(page==='mode'){
+  if(JSON.stringify(before.fields)!==JSON.stringify(s.fields))updateTable();
+ }else if(page==='pending'){
   render();
  }
  timers();
@@ -274,14 +365,27 @@ document.addEventListener('click',event=>{
  else if(d.action==='guide')showGuide();
  else if(d.action==='reset'){
  if(confirm('恢复默认授权和防骚扰设置，并清空本次对话和待确认请求？')){
-  peer=peers[0];page='chat';await post('reset',{},'已恢复默认设置');window.scrollTo(0,0)
+  peer=peers[0];privacy=blankPrivacy();page='chat';await post('reset',{},'已恢复默认设置');window.scrollTo(0,0)
  }
  }
- else if(d.mode){await post('mode',{key:d.key,mode:d.mode},'授权设置已生效')}
+ else if(d.group){privacy.group=d.group;privacy.query='';$('#field-filter').value='';updateTable()}
+ else if(d.showFields){showFields(d.showFields.split(','));$('.fields').scrollIntoView({block:'nearest'})}
+ else if(d.suggest!==undefined){
+  const entry=$('#privacy-entry');privacy.draft=entry.value=suggested[Number(d.suggest)];entry.focus();
+ }
+ else if(d.mode){
+  const top=$('#field-list').scrollTop;
+  await api('mode',{key:d.key,mode:d.mode});await refresh();$('#field-list').scrollTop=top;
+  toast('授权设置已生效');
+ }
  else if(d.yes||d.no){await post('decide',{id:d.yes||d.no,approve:!!d.yes},d.yes?'仅发送了预览中的回复':'已拒绝本次请求')}
  else if(d.block){const blocked=!s.blocked.includes(d.block);await post('block',{peer:d.block,blocked},blocked?'已拉黑该联系人':'已解除拉黑')}
  else if(d.remove!==undefined){await configure(s.topics.filter((_,i)=>i!==Number(d.remove)))}
  });
+});
+document.addEventListener('input',e=>{
+ if(e.target.id==='privacy-entry')privacy.draft=e.target.value;
+ if(e.target.id==='field-filter'){privacy.query=e.target.value;updateTable()}
 });
 document.addEventListener('change',e=>{if(e.target.id==='peer')act(async()=>{peer=e.target.value;await refresh(true)})});
 document.addEventListener('submit',e=>{
@@ -289,12 +393,14 @@ document.addEventListener('submit',e=>{
  const id=e.target.id;
  act(async()=>{
  if(id==='send')await send($('#entry').value);
+ if(id==='privacy-form')await talkPrivacy();
  if(id==='rate')await configure(s.topics,Number($('#limit').value),Number($('#window').value));
  if(id==='topic')await configure([...s.topics,$('#newtopic').value.trim()]);
  });
 });
 document.addEventListener('keydown',e=>{
  if(e.target.id==='entry'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#send').requestSubmit()}
+ if(e.target.id==='privacy-entry'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#privacy-form').requestSubmit()}
 });
 refresh(true).then(()=>{
  if(s.owner&&firstVisit())showGuide();

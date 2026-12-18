@@ -231,3 +231,72 @@ body:has(#guide[open]){overflow:hidden}
  .owner header .flat svg{display:none}.guide-controls .primary,.guide-controls .btn{padding-inline:9px}.guide-controls .primary svg{display:none}
  .chip-left{top:14%}.chip-right{bottom:16%}
 }
+/* Owner's workspace. Only the field list scrolls when a group is large. */
+.settings{grid-template-columns:minmax(0,1.68fr) minmax(350px,1fr);align-items:start}
+.fields .card-head{border-bottom:0;gap:8px}
+#field-count{font-size:12px;font-weight:500;line-height:1.5;border-radius:7px;padding:3px 7px;background:#edf6ff;color:#2e65c7;white-space:nowrap}
+.field-filter{display:flex;align-items:center;gap:5px;width:140px;padding:6px 10px;border:1px solid var(--border);border-radius:9px;background:#fcfdff}
+.field-filter input{width:100%;background:none;padding:0;border:none;font-size:13px;color:var(--ink);box-shadow:none}
+.field-filter:focus-within,#privacy-form:focus-within{border-color:#80abfd;box-shadow:0 0 0 3px var(--light)}
+#group-menu{display:flex;gap:5px;flex-wrap:wrap;padding:0 20px 15px}
+#group-menu button{font-size:13px;color:#61728b;padding:6px 12px;border-radius:8px}
+#group-menu button:hover{background:#f3f7ff}
+#group-menu button[aria-pressed=true]{background:#eaf2ff;color:#1856d9;font-weight:600}
+#match-bar:not([hidden]){display:flex;align-items:center;gap:7px;font-size:13px;padding:11px 22px;color:#2654bc;background:#ecf4ff}
+#match-bar button{font-size:12px}
+#field-list{max-height:490px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#cedaec transparent}
+.settings .fieldrow{min-height:70px;padding-block:10px}
+.settings .fieldrow:last-child{border-bottom:0}
+.fields .hint{border-top:1px solid var(--border);padding:15px 22px}
+.nothing{text-align:center;padding:52px 15px}
+.privacy-stack{display:grid;gap:15px;min-width:0}
+.assistant-title{position:relative;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(110deg,#eaf4ff,#d8ecff 70%,#c5e7ff);height:99px;padding-left:21px}
+.assistant-title h2{font-size:19px;gap:8px}
+.assistant-title h2 svg{color:var(--blue)}
+.assistant-title p{display:flex;align-items:center;gap:5px;font-size:12px;color:#557599}
+.assistant-title .art{position:absolute;right:0;top:0;width:43%;height:100%;background:transparent;mask-image:linear-gradient(to right,transparent,black 30%)}
+.assistant-title .art .sun{height:74px;width:74px}
+.assistant-title .art span{width:32px;height:32px;border-radius:10px;border-width:2px;left:56%;bottom:11%}
+.assistant-title .art svg{width:20px;height:20px}
+.assistant-body{padding:0 18px 17px}
+#privacy-chat{height:296px;overflow-y:auto;display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:15px 1px;scrollbar-width:thin;scrollbar-color:#c4d4e9 transparent}
+.owner-said,.assistant-said{background:#f2f6fc;color:#354b6b;max-width:95%;padding:11px 14px;line-height:1.75;border-radius:3px 14px 14px 14px;overflow-wrap:anywhere;font-size:14px;flex-shrink:0}
+.owner-said{background:#2f68e9;color:white;border-radius:14px 3px 14px 14px;align-self:flex-end;white-space:pre-wrap}
+.assistant-said.thinking{color:var(--sub)}
+.result-fields{display:flex;flex-wrap:wrap;gap:5px;font-size:12px;color:#2762ce;justify-content:flex-start;margin-top:8px}
+.result-fields span{background:white;border:1px solid #d9e7fc;border-radius:6px;padding:1px 7px}
+.suggested{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 12px}
+.suggested button{font-size:12px;color:#345faf;background:#f8fbff;border:1px solid #d9e5fa;padding:5px 9px;border-radius:16px}
+.suggested button:hover,.result-fields:hover span{background:#ebf3ff;border-color:#aacaef}
+#privacy-form{padding:12px;display:block;border:1px solid #dbe4f1;border-radius:13px}
+#privacy-entry{width:100%;display:block;height:57px;font-size:14px;padding:0}
+#privacy-form>div{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#privacy-form small{font-size:12px;margin-top:0}
+#privacy-form .primary{font-size:13px;padding:7px 13px;min-height:33px}
+#privacy-form .primary:disabled{opacity:.55;cursor:progress}
+.policy-note{padding:18px 21px}
+.policy-note p{font-size:13px}
+.policy-note svg{color:#137c71}
+@media(max-width:1240px){
+ #group-menu{padding-inline:11px;gap:1px}#group-menu button{padding-inline:9px}
+ .settings .fieldrow{gap:9px}.settings .fieldrow .ibox{width:34px;height:34px}
+ .assistant-body{padding-inline:14px}.suggested button{padding:5px 7px}
+}
+@media(max-width:930px){
+ .settings{grid-template-columns:minmax(0,1fr)}
+ .privacy-stack{grid-row:1}.policy-note{display:none}
+ .assistant-title{height:76px}.assistant-title .art{width:155px}
+ #privacy-chat{height:auto;max-height:250px;gap:9px;padding-bottom:6px}
+ .assistant-said,.owner-said{font-size:13px;padding:8px 12px}
+ #privacy-entry{height:40px;font-size:13px}#privacy-form{padding:9px}
+ #privacy-form small{font-size:11px}.suggested button{font-size:11px}
+ #field-list{max-height:525px}
+}
+@media(max-width:700px){
+ .settings .fieldrow{gap:7px}.settings .fieldrow .fill{overflow-wrap:anywhere;flex-wrap:wrap;gap:3px 8px}
+ .field-filter{width:107px}.fields .card-head h2{font-size:16px;gap:6px}
+ #field-count{font-size:11px;padding:3px 5px}
+ #group-menu{padding:0 10px 8px;gap:3px}
+ #group-menu button{font-size:12px;padding:6px 7px}
+ .fields .hint{padding:12px 16px}
+}

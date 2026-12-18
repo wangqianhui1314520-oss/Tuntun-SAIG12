@@ -124,6 +124,14 @@ class Handler(BaseHTTPRequestHandler):
                 if t is str:
                     v.encode("utf-8")
                 return v
+            if self.path == "/api/privacy":
+                # The owner gate above also covers this route. No server lock
+                # during model inference: other visitors can still be served.
+                e = self.server.engine
+                result = e.privacy(get("text"), body.get("context", []))
+                if self.server.engine is not e:
+                    return self.fail("演示已重置，请重新发出设置指令。", 409)
+                return self.reply(result)
             if self.path == "/api/send":
                 msg = get("text").strip()
                 if not msg or len(msg) > 300:

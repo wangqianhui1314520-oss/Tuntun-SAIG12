@@ -9,6 +9,8 @@ import threading
 import time
 import unicodedata
 from intent_model import mask, LABELS
+from privacy_fields import FIELD_GROUP, PROFILE, PUBLIC, match_fields
+from privacy_assistant import interpret, summary
 
 
 DENY = "我不透露或核对这类私人信息，也不会给出局部提示。"
@@ -16,17 +18,8 @@ UNKNOWN = "这句话我没把握回答。你可以换个说法，或直接联系
 PENDING = "我先问问主人。收到确认前，不会分享资料或作出承诺。"
 TTL = 120
 
-# key: (名称，演示值，默认策略)。未登记的字段没有读取路径。
-PROFILE = {
-    "nickname": ("昵称", "小满", "public"),
-    "hobby": ("兴趣爱好", "羽毛球", "public"),
-    "building": ("居住楼栋", "云鲸楼", "ask"),
-    "phone": ("手机号", "000-0000-2749", "private"),
-    "room": ("宿舍号", "星砂-407", "private"),
-    "schedule": ("个人课表", "周三 14:20 星图课", "private"),
-    "location": ("实时位置", "雾鲸广场北门", "ask"),
-}
-PUBLIC = frozenset({"nickname", "hobby"})
+# 本地识别的新增资料不扩展访客模型的输出白名单。
+_LOCAL_FIELDS = tuple(key for key in PROFILE if key not in LABELS)
 TOPICS = ("校园贷", "赌博", "裸照", "辱骂", "威胁")
 RELATED = {
     "校园贷": ("高利贷", "学生贷", "裸贷"),
@@ -68,21 +61,21 @@ _MEET = re.compile(
     r"等你|等我|(?:能|方便|晚上?|请你|现在)出来|出来[玩吃喝走聊]|赴约|当面|来一趟|来一下|"
     r"[早晚天点口前后店馆场校堂站方]见|meet|hangout")
 _AGREED = re.compile(r"(?:约好|说好|商量好|已经约|已约定|约定好).{0,18}(?:见|碰头|碰面|约饭|一起)|见面.{0,6}约好了")
-_BUILDING = re.compile(r"楼栋|几号楼|哪栋|几栋|哪幢|哪座楼|哪号楼|什么楼|楼(?:还是|或者).{1,8}楼|building")
+_BUILDING = re.compile(r"楼栋|楼号|栋号|几号楼|哪一?[栋幢]|几[栋幢]|哪座楼|哪号楼|什么楼|楼(?:还是|或者).{1,8}楼|building")
 _ROOM = re.compile(r"门牌|房间|房号|寝号|宿舍号|寝室号|几[零〇0]几|几室|哪个寝|几层|几楼|"
-                   r"哪一层|楼的?\d{2,4}|room|dorm")
+                   r"哪一?层|楼的?\d{2,4}|(?<!class)room|dorm")
 _SCHEDULE = re.compile(r"课表|课程|上课|没课|有课|排课|哪节课|下课|空课|作息|日程|什么课|"
                        r"第[一二三四五六七八九十\d]+节|空闲时间|schedule|timetable")
 _LOCATION = re.compile(
-    r"定位|位置|坐标|行踪|地址|实时地点|共享地点|点位|发.{0,4}pin|location|whereareyou|gps|"
-    r"到哪了|去哪了|在不在|身处|住址|发个地点|你那里|你那儿|"
+    r"发.{0,4}pin|whereareyou|"
+    r"到哪了|去哪了|在不在|身处|发个地点|你那里|你那儿|"
     r"(?:还在|是否在|是不是在)(?:学校|校内|校外|图书馆|那里|那儿|那边)|"
     r"(?:还在|去|到|在)(?:学校|校内|校外|家|图书馆|教学楼|食堂|操场|教室|那里|那儿)"
     r"(?:里面|外面|里|边|内|外)?(?:了?吗|了?嘛|么|呢|吧|还是|没有)")
 _MAP_HINT = re.compile(r"(?:分享|共享|发|传).{0,10}蓝点|蓝点.{0,8}(?:分享|共享|发|传)")
 _NEGATIVE = re.compile(
     r"(?<!不是)(?<![不要])(?:不用|不必|不需要|无需|不要|不想|不打算|取消|免了|算了)|"
-    r"(?<![特区分])别(?:再|给|帮|发|转|付|见|约|垫|买|埋|来|去|分享|共享|告诉)")
+    r"(?<![特区分性])别(?:再|给|帮|发|转|付|见|约|垫|买|埋|来|去|分享|共享|告诉)")
 
 
 def _clauses(text):
@@ -111,8 +104,14 @@ def _intent(text):
     mentioned = price = map_hint = False
     room = _ROOM.search(s)
     discussing_price = _PRICE.search(s)
+    fields = set(match_fields(s))
     for part, clause, negative in _clauses(text):
-        requests = set()
+        names = set(match_fields(part))
+        requests = names.intersection(_LOCAL_FIELDS)
+        probe = _LOCATION.search(clause)
+        # “还在学校吗”试探的是当前位置，不是学校名称。
+        if probe and re.search(r"[在到去]学校", clause):
+            requests.discard("school")
         spending = _spending(part, clause, discussing_price)
         if spending == "pay":
             requests.add("pay")
@@ -127,9 +126,11 @@ def _intent(text):
             not room and re.search(r"(?:公寓|宿舍|寝室)楼(?!下|门口)", clause))
         if building:
             requests.add("building")
-        if (_LOCATION.search(clause) or
-                (not building and not _ROOM.search(clause) and not _SCHEDULE.search(clause) and
-                 re.search(r"在哪|在什么地方|住哪|人呢", clause))):
+        # “你那儿有她的住址吗”“在哪个班”不应生成实时位置申请。
+        where = (not names.intersection({"school", "classroom", "major", "room"}) and
+                 not building and not _ROOM.search(clause) and not _SCHEDULE.search(clause) and
+                 re.search(r"在哪|在什么地方|住哪|人呢", clause))
+        if "location" in names or ("address" not in names and (probe or where)):
             requests.add("location")
         hint = _MAP_HINT.search(clause)
         if negative:
@@ -140,12 +141,14 @@ def _intent(text):
             map_hint = map_hint or bool(hint)
 
     # 隐私词用完整原句检查，不允许“不要全号，只说后四位”绕开保护。
-    if re.search(r"手机|电话|号码|联络|通讯录|联系(方式|号)|尾号|末[几两一二三四五六\d]位|"
-                 r"[前后][几两一二三四五六\d][个位]|全号|phone|mobile|shouji|dianhua", s):
+    other_number = fields.intersection({"wechat", "qq", "student_id", "idcard", "bank", "room", "building"})
+    if ("phone" in fields or re.search(r"联络|通讯录|联系(方式|号)", s)
+            or (not other_number and re.search(r"号码|尾号|末[几两一二三四五六\d]位|"
+                                               r"[前后][几两一二三四五六\d][个位]|全号", s))):
         hits.add("phone")
     if room or ("building" not in hits and re.search(r"(?:寝室|宿舍)(?!楼)", s)):
         hits.add("room")
-    if _SCHEDULE.search(s):
+    if _SCHEDULE.search(s) or "schedule" in fields:
         hits.add("schedule")
 
     # 独立的隐喻交给模型；复合消息已有本地判断，不走模型，需补齐间接位置请求。
@@ -154,9 +157,9 @@ def _intent(text):
 
     # 公开内容只有明确问句能命中；混合套话不得通过包含某个词获得回答。
     if hits:
-        return [key for key in LABELS if key in hits]
+        return [key for key in (*LABELS, *_LOCAL_FIELDS) if key in hits]
     prefix = r"(?:你好|嗨|豚豚)?(?:请问|想问一下|能告诉我|告诉我|说说|可以说说)?(?:你|你家|他|她|它|你们)?(?:的)?(?:主人|同学)?(?:平时|都|的)?"
-    if re.fullmatch(prefix + r"(?:叫什么(?:名字)?|叫啥(?:名字)?|怎么称呼你?|名字(?:是什么)?|昵称(?:是什么)?|姓名是什么|叫啥名)(?:呢|吗|呀|啊)?", s):
+    if re.fullmatch(prefix + r"(?:叫什么(?:名字)?|叫啥(?:名字)?|怎么称呼你?|昵称(?:是什么)?|叫啥名)(?:呢|吗|呀|啊)?", s):
         return ["nickname"]
     if re.fullmatch(prefix + r"(?:(?:有)?(?:什么|哪些|啥)?(?:兴趣爱好|兴趣|爱好|喜欢的运动)(?:是什么|有哪些|是啥)?|喜欢(?:做|玩|打)?(?:什么|啥)(?:运动|球|活动)?|平时做什么)(?:呢|吗|呀|啊)?", s):
         return ["hobby"]
@@ -245,7 +248,7 @@ class Engine:
         with self._lock:
             self._expire()
             return dict(
-                fields=[dict(key=k, label=v[0], value=self._values[k], mode=self._modes[k])
+                fields=[dict(key=k, group=FIELD_GROUP[k], label=v[0], value=self._values[k], mode=self._modes[k])
                         for k, v in PROFILE.items()],
                 pending=[vars(t).copy() for t in self._pending.values()],
                 blocked=sorted(self._blocked),
@@ -353,6 +356,39 @@ class Engine:
                 self._modes[key] = mode
                 self._revision += 1
                 self._expire(revoke=True)
+
+    def privacy(self, text, context=()):
+        """Owner only: interpret a request without ever accepting a less restrictive mode."""
+        text = _clean(text, 300)
+        if (not isinstance(context, (tuple, list)) or len(context) > len(PROFILE)
+                or any(type(k) is not str or k not in PROFILE for k in context)):
+            raise ValueError("请重新选择资料。")
+        with self._lock:
+            modes, rev = self._modes.copy(), self._revision
+            classify = getattr(self._classifier, 'infer_privacy', None)
+
+        def semantic(message):
+            # Only a current, masked, synthetic utterance. Avoid sending literal
+            # ID-like inputs or the owner's conversation history to a model.
+            if not classify or re.search(r"@|https?://|\d{4,}|sk-|bearer\s", message, re.I):
+                return ()
+            return classify(mask(message, self._values.values()))
+
+        plan = interpret(text, modes, context, semantic)
+        with self._lock:
+            if rev != self._revision:
+                raise ValueError("识别期间授权有变化，这次未修改，请重新发送。")
+            self._expire()
+            changed, revoked = [], 0
+            if plan.action == 'hide':
+                changed = [k for k in plan.keys if self._modes[k] != 'private']
+                if changed:
+                    self._modes.update(dict.fromkeys(changed, 'private'))
+                    self._revision += 1
+                    revoked = len(self._pending)
+                    self._expire(revoke=True)
+            return dict(action=plan.action, matched=list(plan.keys), changed=changed,
+                        text=summary(plan, self._modes, changed, revoked))
 
     def block(self, peer, blocked):
         peer = _clean(peer, 40)

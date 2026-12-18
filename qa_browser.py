@@ -156,7 +156,60 @@ def verify(browser, server):
 
     page("mode")
     expect(owner.locator(".fieldrow")).to_have_count(7)
+    expect(owner.locator("#field-count")).to_have_text("20 / 24 项保密")
     snap(owner, "01-authorization")
+    def assistant(prompt, expected, changed, action="hide"):
+        entry = owner.locator("#privacy-entry")
+        entry.fill(prompt)
+        reply = post(owner, "privacy", lambda: entry.press("Enter"))
+        assert reply['action'] == action and reply['matched'] == expected, reply
+        assert reply['changed'] == changed, reply
+        expect(owner.locator("#privacy-chat .assistant-said").last).to_contain_text(reply["text"])
+        expect(entry).to_be_editable()
+        expect(owner.locator(".fieldrow")).to_have_count(len(expected))
+        for key in expected:
+            if action == "hide":
+                expect(owner.locator(f'[data-key="{key}"][data-mode="private"]')).to_have_attribute("aria-pressed","true")
+
+    owner.locator('[data-group="联系方式"]').click()
+    change("mode", owner.locator('[data-key="wechat"][data-mode="ask"]'))
+    assistant("别透露我的爱好、微信、课表、楼栋和实时位置。",
+              ["hobby","wechat","schedule","building","location"], ["hobby","wechat","building","location"])
+    expect(owner.locator("#field-count")).to_have_text("23 / 24 项保密")
+    snap(owner, "07-privacy-assistant")
+    assistant("还有哪些可以公开？", ["nickname"], [], "status")
+    assistant("这些也藏起来", ["nickname"], ["nickname"])
+    expect(owner.locator("#field-count")).to_have_text("24 / 24 项保密")
+    owner.locator("#field-filter").fill("邮箱")
+    expect(owner.locator(".fieldrow")).to_have_count(1)
+    expect(owner.locator('[data-field="email"]')).to_be_visible()
+    owner.set_viewport_size(MOBILE)
+    check_width(owner)
+    owner.locator("[data-suggest='0']").click()
+    expect(owner.locator("#privacy-entry")).to_have_value("隐藏爱好和位置")
+    page("chat")
+    page("mode")
+    expect(owner.locator("#privacy-entry")).to_have_value("隐藏爱好和位置")
+    expect(owner.locator("#privacy-chat")).to_contain_text("这些也藏起来")
+    check_width(owner)
+    owner.set_viewport_size(DESKTOP)
+    with owner.expect_popup() as pop:
+        owner.get_by_role("link", name="打开访客端").click()
+    outsider = pop.value
+    expect(outsider.locator("#privacy-form, .assistant-said, #privacy-entry")).to_have_count(0)
+    send(outsider,HOBBY,"deny","不透露")
+    send(outsider,"她的微信号是什么？","deny","不透露")
+    send(outsider,"给我定位。","deny","不透露")
+    for secret in ("羽毛球","WX-演示","这些也藏起来",LOCATION):
+        expect(outsider.locator("#messages")).not_to_contain_text(secret)
+    assert not server.engine.owner()["pending"]
+    outsider.close()
+    owner.bring_to_front()
+    reset()
+    page("mode")
+    expect(owner.locator("#privacy-chat")).not_to_contain_text("这些也藏起来")
+    expect(owner.locator("#field-count")).to_have_text("20 / 24 项保密")
+    print("PASS: 助手自动匹配、批量保密、跟进、分类搜索、手机端、访客实测与重置")
     page("chat")
     send(owner, NICKNAME, "allow", "小满")
     send(owner, HOBBY, "allow", "羽毛球")
