@@ -42,7 +42,7 @@ def configure():
     if "--remove" in sys.argv:
         if not api.CredDeleteW(TARGET, 1, 0) and c.get_last_error() != 1168:
             sys.exit("未能移除本地凭据。")
-        print("已移除本地凭据，请重启演示。")
+        print("已移除本地凭据，请重启豚豚服务。")
         return
     key = getpass("DeepSeek API key (hidden): ").strip()
     if len(key) < 10 or not key.isascii() or not key.isprintable() or " " in key:
@@ -52,7 +52,7 @@ def configure():
                  CredentialBlob=c.cast(buf,c.c_void_p), Persist=2, UserName="Tuntun12")
     if not api.CredWriteW(c.byref(cred), 0):
         sys.exit("保存失败，错误码：" + str(c.get_last_error()))
-    print("凭据已写入当前用户的 Windows 凭据管理器。重启演示后生效。")
+    print("凭据已写入当前用户的 Windows 凭据管理器。重启豚豚服务后生效。")
 
 
 if __name__ == "__main__":

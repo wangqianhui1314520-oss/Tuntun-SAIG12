@@ -52,11 +52,11 @@ NON_COMMAND = re.compile(
     r"没(?:有)?(?:说|让|要求|想)|不是要|并不是|不是不|"
     r"(?:别|禁止|不要|不能|不许|不想|不必|不用|别再)(?:再|继续|把.{1,12})?不(?:透露|说|告诉|公开|给|分享)")
 POLITE_REQUEST = re.compile(r"(?:帮我|替我|请你|麻烦你|能否帮忙|请帮忙)")
-ALL = re.compile(r"全部|所有|一切|什么都|一律隐藏")
+ALL = re.compile(r"全都|全部|所有|一切|什么都|一律隐藏")
 # A whole-profile operation must mention only the scope, not an unknown object
 # such as "所有宠物照片". Strip known directives and inspect the remainder.
 SCOPE_WORDS = re.compile(
-    r"请|麻烦|帮我|把|将|我的|我想|都|所有|给我|全部|一切|一律|隐私|隐藏|不透露|保密|信息|"
+    r"请|麻烦|帮我|把|将|我的|我想|全都|都|所有|给我|全部|一切|一律|隐私|隐藏|不透露|保密|信息|"
     r"个人|资料|字段|项目|选项|内容|藏起来|保护|别说|不说|不许说|不要说|不要透露|不要公开|不公开|"
     r"什么都|其他|其它|其余|剩下|别的|设为|起来|的|了|吧|[,!。?;]")
 HELP = "可以说「隐藏爱好和住址」，也可以问「现在还有哪些能公开？」"
@@ -151,7 +151,7 @@ def interpret(message, modes, context, semantic):
     # Interrogative order is not a command. A direct request ("能帮我隐藏…吗")
     # still counts as a command, whereas "隐藏了哪些" only reads.
     if re.search(r"哪些(?:信息|资料|类型)?(?:可以|能|支持)隐藏|能隐藏什么|支持哪些|有必要隐藏|值得隐藏",t):
-        return Plan("chat", message="这里有 5 类共 24 项资料，全部可以设为「不透露」。说出具体名称或分类即可，比如「把校园信息都保密」。")
+        return Plan("chat", message="个人页的 6 项隐私资料，全部可以设为「不透露」。说出具体名称或分类即可，比如「把校园信息都保密」。")
     if query:
         keys = match(t)
         if not keys and CONTEXT.search(t):

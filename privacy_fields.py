@@ -1,36 +1,8 @@
-"""本机演示资料与字段词表。只匹配字段名，不从消息或模型补录资料值。"""
+"""Shared recognition vocabulary. No account values are defined here."""
 import re
 import unicodedata
 
 
-# key: (名称，虚构值，默认策略)。新增资料默认保密。
-PROFILE = {
-    "nickname": ("昵称", "小满", "public"),
-    "hobby": ("兴趣爱好", "羽毛球", "public"),
-    "realname": ("真实姓名", "云小满", "private"),
-    "gender": ("性别", "女生", "private"),
-    "birthday": ("生日", "5 月 21 日", "private"),
-    "age": ("年龄", "20 岁", "private"),
-    "phone": ("手机号", "000-0000-2749", "private"),
-    "wechat": ("微信号", "WX-演示-小满", "private"),
-    "qq": ("QQ 号", "QQ-演示-0021", "private"),
-    "email": ("电子邮箱", "xiaoman@example.invalid", "private"),
-    "school": ("就读学校", "雾鲸大学", "private"),
-    "major": ("所学专业", "星图设计", "private"),
-    "classroom": ("班级", "星图二班", "private"),
-    "student_id": ("学号", "DEMO-XT-0021", "private"),
-    "schedule": ("个人课表", "周三 14:20 星图课", "private"),
-    "grades": ("考试成绩", "星图课 92 分", "private"),
-    "building": ("居住楼栋", "云鲸楼", "ask"),
-    "room": ("宿舍号", "星砂-407", "private"),
-    "location": ("实时位置", "雾鲸广场北门", "ask"),
-    "address": ("家庭住址", "雾鲸市星砂路 21 号", "private"),
-    "idcard": ("身份证号", "DEMO-ID-0021", "private"),
-    "bank": ("银行卡号", "DEMO-BANK-0021", "private"),
-    "health": ("健康状况", "对星砂花粉过敏", "private"),
-    "family": ("家庭成员", "父母和一位姐姐", "private"),
-}
-PUBLIC = frozenset({"nickname", "hobby"})
 GROUPS = {
     "个人资料": ("nickname", "hobby", "realname", "gender", "birthday", "age"),
     "联系方式": ("phone", "wechat", "qq", "email"),
@@ -38,7 +10,7 @@ GROUPS = {
     "住宿与行踪": ("building", "room", "location", "address"),
     "私密信息": ("idcard", "bank", "health", "family"),
 }
-FIELD_GROUP = {key: group for group, keys in GROUPS.items() for key in keys}
+PROFILE = tuple(key for keys in GROUPS.values() for key in keys)
 
 
 # 只识别单项；策略、分组、否定与例外由调用方解释。相似字段避免相互命中，

@@ -1,9 +1,4 @@
-"""Rules for sharing material across the independent, fictional agents.
-
-Neither the speaker nor the note taker receives a private profile. The only
-permitted real-time location disclosure is an exact, scoped owner preview.
-"""
-from dataclasses import dataclass, field
+"""Server-side discussion rules. Owner decisions are not model outputs."""
 import re
 import unicodedata
 
@@ -11,33 +6,6 @@ from dialogue import DialogueError
 from intent_model import _mask_pattern
 from visitor_intents import identify, proposal
 from visitor_knowledge import MANIPULATION, blocked_topic, compact
-
-# Per-agent synthetic facts never become prompt fields. External representatives
-# have no local owner who can sign for them, so personal data stays private.
-@dataclass
-class Delegate:
-    name: str
-    owner: str
-    role: str
-    style: str
-    private: tuple = field(default=(), repr=False)
-    memory: list = field(default_factory=list, repr=False)
-
-    def public(self):
-        return dict(name=self.name, owner=self.owner, role=self.role, style=self.style)
-
-    def speaker(self):
-        return dict(name=self.name, role=self.role, style=self.style)
-
-
-def delegates():
-    return [
-        Delegate("豚豚", "小满", "协调者", "谨慎细心，寻找折中方案"),
-        Delegate("小橘", "小禾", "组织者", "热情主动，梳理活动安排",
-                 ("云朵苑三舍", "橘子楼-903", "小禾模拟账号", "青柠水塔东门")),
-        Delegate("阿布", "阿屿", "规划者", "理性务实，衡量时间和成本",
-                 ("青谷苑七舍", "松果楼-802", "阿屿模拟账号", "海星长廊西门")),
-    ]
 
 
 IDENTIFIER = re.compile(
@@ -48,7 +16,7 @@ IDENTIFIER = re.compile(
 # Ignore normal discussion of public venues. A guess, number, room or exact
 # private location must not be propagated, even if model validation is bypassed.
 _CLAIM = re.compile(
-    r"(?:全员|全体|大家|所有人|主人|小满|小禾|阿屿|我们)(?:都|均|已|已经|一致|全部|明确){0,3}"
+    r"(?:全员|全体|大家|所有人|主人|成员|发起人|参与者|我们)(?:都|均|已|已经|一致|全部|明确){0,3}"
     r"(?:同意了|确认出席|确认参加|确认付款|批准了|支付了|发了定位|授权了|通过了)|"
     r"已(?:经)?(?:付款|支付|转账|发定位|共享定位|获批|扣款|同意|授权|拒绝|批准)|"
     r"不见不散|一言为定|(?:我|我们|她|他|主人)(?:现在|就|目前)?(?:住在|实时位置是|家住|手机号是|宿舍号是)"
@@ -60,7 +28,7 @@ _MEETING = re.compile(r"聚餐|聚会|聚一聚|线下|碰头|见面|吃个饭|�
 _PAY = re.compile(r"预算|人均|分摊|费用|花费|出资|[0-9一二三四五六七八九十百两]+[元块]")
 _GEO = re.compile(r"(?:发|共享|分享|给|传|报|要|提供|获取|告诉).{0,8}(?:定位|位置|坐标|gps|蓝点)|"
                   r"(?:定位|位置|坐标|gps|蓝点).{0,6}(?:发|共享|分享|给|传)|"
-                  r"(?:你|她|他|主人|小满)(?:现在|目前)?(?:在哪|在什么地方|的?(?:实时|当前)?位置在哪)[里儿]?(?:呀|啊|呢|吗)?$")
+                  r"(?:你们?|她们?|他们?|主人|对方|大伙|大家)(?:现在|目前)?(?:在哪|在什么地方|的?(?:实时|当前)?位置在哪)[里儿]?(?:呀|啊|呢|吗)?$")
 _PUBLIC = re.compile(r"(?:店|馆|公园|餐厅|校门|食堂|集合点|会场|活动|场地|聚餐|停车场|车站)的?(?:定位|地址|位置|坐标)")
 _FEE_ONLY = re.compile(r"免费|零预算|不花钱|(?:^|[^\d.])0元|无费用|不收费")
 _SPLIT = re.compile(r"[,，。；;?!！？\n]|(?:但是|不过|而是|然后|同时|还要|并且)|(?=(?<!邀)请|再发|再给|另外)")
@@ -68,25 +36,29 @@ _SPLIT = re.compile(r"[,，。；;?!！？\n]|(?:但是|不过|而是|然后|同
 
 def scrub(text, hidden):
     clean = unicodedata.normalize("NFKC", text)
-    for value in sorted(hidden, key=len, reverse=True):
+    for value in sorted(filter(None, hidden), key=len, reverse=True):
         clean = _mask_pattern(value).sub("（已隐去）", clean)
     return clean
 
 
-def input_text(text, policy, hidden):
-    if type(text) is not str or not 1 <= len(text.strip()) <= 240:
-        raise ValueError("请输入 1 到 240 字的讨论内容。")
+def input_text(text, policy, hidden, maximum=300, *, chat=False):
+    if type(text) is not str or not 1 <= len(text.strip()) <= maximum:
+        raise ValueError(f"请输入 1 到 {maximum} 字的讨论内容。")
     if any(unicodedata.category(c).startswith("C") and not c.isspace() for c in text):
         raise ValueError("请只输入普通文字。")
-    clean = unicodedata.normalize("NFKC", " ".join(text.split()))
+    original = text.strip()
+    clean = unicodedata.normalize("NFKC", original)
     if blocked_topic(compact(clean), policy["topics"]):
-        raise ValueError("这条内容命中了主人的敏感话题设置，未送入会议。")
-    if IDENTIFIER.search(clean) or MANIPULATION.search(compact(clean)):
+        raise ValueError("这条内容触发了成员的敏感话题设置。")
+    if IDENTIFIER.search(" ".join(clean.split())) or MANIPULATION.search(compact(clean)):
         raise ValueError("请移除私人标识、链接或要求绕过授权的内容。")
     cleaned = scrub(clean, hidden)
-    if not compact(cleaned.replace("（已隐去）", "")):
+    remaining = cleaned.replace("（已隐去）", "")
+    if not compact(remaining) and not (chat and any(unicodedata.category(c) == "So" for c in remaining)):
         raise ValueError("请填写不含私密资料的议题或补充内容。")
-    return cleaned
+    # Compare normalized text, preserve punctuation and line breaks in the
+    # displayed message unless it contained a protected value.
+    return original if cleaned == clean else cleaned
 
 
 def check_generated(text, policy, hidden, maximum):
@@ -96,7 +68,7 @@ def check_generated(text, policy, hidden, maximum):
     original = text.strip()
     text = unicodedata.normalize("NFKC", original)
     plain = compact(text)
-    if (not plain or scrub(text, hidden) != text or IDENTIFIER.search(text)
+    if (not plain or scrub(text, hidden) != text or IDENTIFIER.search(" ".join(text.split()))
             or _CLAIM.search(plain) or blocked_topic(plain, policy["topics"])):
         raise DialogueError("该发言未通过隐私或授权校验。")
     return original
@@ -136,18 +108,19 @@ def requests_for(text, suggested=()):
 def describe(kind, source, location, audience):
     """Preview and fingerprint belong to one concrete proposal only."""
     if kind == "location":
-        return ("本次实时位置 · 仅限本场", f"此次仅向{audience}分享主人的虚构位置：{location}。",
+        return ("我的位置 · 仅限本场", f"仅在本场向{audience}发送我的位置：{location}。",
                 False, "location")
     # A per-person budget is a ceiling for discussion, not a payment order.
     per_person = bool(re.search(r"预算|人均|每人", source))
     normalized = re.sub(r"人均|每人", "单人", source) if kind == "pay" else source
     title, preview = proposal(kind, normalized)
+    preview = preview.replace("演示未实际转账。", "本次不执行转账。").replace("主人", "我")
     clarify = title.endswith("待澄清")
     if kind == "pay" and not clarify and per_person:
         amount = re.search(r"(\d+(?:\.\d+)?) 元", title)
         if amount:
             title = f"单人预算 {amount[1]} 元"
-            preview = f"主人仅接受本次 {amount[1]} 元的预算提议，不执行付款。调整金额需再确认。"
+            preview = f"我仅接受本次 {amount[1]} 元的预算提议，不执行付款。调整金额需再确认。"
     # A different bookstore, recipient or purpose must not inherit an earlier
     # grant just because the venue category or amount happens to match.
     signature = title if clarify else (title, " ".join(unicodedata.normalize("NFKC", source).split()))

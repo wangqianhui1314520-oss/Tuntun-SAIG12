@@ -2,18 +2,18 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f4f7fb">
-<meta name="description" content="用虚构对话体验豚豚如何识别来信、保护隐私，并请主人逐项确认支出、见面和位置请求。">
-<title>豚豚 · 主人授权与隐私边界</title>
-<link rel="icon" href="/tuntun.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3f7fe">
+<script>try{var t=localStorage.getItem('tuntun-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t==='dark'?'dark':'light'}catch(e){}</script>
+<title>豚豚 · AI 同伴</title>
+<link rel="icon" href="/tuntun.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/app.css">
-<link rel="stylesheet" href="/meeting.css">
-<script src="/meeting.js" defer></script>
+<link rel="stylesheet" href="/theme.css">
 <script src="/app.js" defer></script>
+<script src="/theme.js" defer></script>
 </head>
 <body>
-<div id="app"><div class="loading" role="status">正在连接豚豚…<noscript>请启用 JavaScript 后重新打开演示。</noscript></div></div>
-<div id="toast" role="status"></div>
-</body>
-</html>
+<div id="app"><div class="loader"><img width="76" height="66" src="/tuntun.svg" alt="豚豚"><p>正在连接…</p></div></div>
+<dialog id="modal" aria-labelledby="modal-title"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+</body></html>

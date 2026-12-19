@@ -1,499 +1,509 @@
 'use strict';
-const shapes={
-  room:'M15 8a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM6.5 20v-1c0-5.8 11-5.8 11 0v1h-11ZM5.6 5.8a3 3 0 0 0 0 5.9M1 19v-1.8a4 4 0 0 1 3.5-3.4M18.4 5.8a3 3 0 0 1 0 5.9M23 19v-1.8a4 4 0 0 0-3.5-3.4',
-  duo:'M13 12a3 3 0 1 1 0-6 3 3 0 1 1 0 6ZM6.5 12a3 3 0 1 1 0-6M9 20v-1.5c0-5.5 12-5.5 12 0V20ZM2 20v-2a4 4 0 0 1 4-3',
-  notes:'M7 5H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 2h6a2 2 0 0 1 2 2v2H7V4a2 2 0 0 1 2-2Zm-1 9h8m-8 5h5',
-  pause:'M7 5h2v14H7zM15 5h2v14h-2z',
-  play:'M6 4v16l13-8Z',
-  stop:'M5 5h14v14H5Z',
-  copy:'M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1M10 9h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1Z',
-  download:'M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4',
-  mail:'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm-2 2 10 7 10-7',
-  book:'M12 6c-3-2-6-2-10-1v14q5-2 10 1 5-3 10-1V5c-4-1-7-1-10 1Zm0 0v14',
-  card:'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM6 10h4m-4 4h2m6-3h4m-4 4h2',
-  heart:'M12 21 4 13C-2 6 7 0 12 7 17 0 26 6 20 13Z',
-  search:'M18 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5',
-  guide:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0Zm-6-4-2.3 5.7L8 16l2.3-5.7L16 8Z',
-  chat:'M21 11.5a9 9 0 0 1-9.5 9A10 10 0 0 1 7 19.4L3 21l1.3-4.3A9.05 9.05 0 1 1 21 11.5ZM8 10h8m-8 4h5',
-  tune:'M3 6h5m4 0h9M3 12h10m4 0h4M3 18h3m4 0h11M8 4v4m9 2v4m-7 2v4',
-  shield:'M12 2 3.5 5.5v5c0 5.4 3.8 9.2 8.5 11.5 4.7-2.3 8.5-6.1 8.5-11.5v-5ZM8 12l2.6 2.5L16 9',
-  inbox:'M4.5 4h15L22 14v5a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-5ZM2.5 14H8l1.5 2h5l1.5-2h5.5M12 7v5m-2.5-2.5L12 12l2.5-2.5',
-  check:'m5 12 4.5 4.5L19 7',
-  lock:'M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Zm1 0V7a5 5 0 1 1 10 0v3m-5 4v3',
-  person:'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21v-1a7 6 0 0 1 7-6h2a7 6 0 0 1 7 6v1',
-  star:'m12 2 3 6 6.7 1-4.9 4.8L18 21l-6-3-6 3 1.2-7.2L2.3 9 9 8Z',
-  building:'M5 21V3h11v18M2 21h20m-6-13h4v13M9 7h3m-3 4h3m-3 4h3',
-  phone:'M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2Zm4 16h2',
-  home:'m2 11 10-8 10 8m-18-1v10h6v-6h4v6h6V10',
-  calendar:'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM8 3v4m8-4v4M3 10h18M8 14h2m4 0h2m-8 3h2',
-  pin:'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Zm-5 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
-  pay:'M20 8H5a2 2 0 0 1 0-4h13v4M3 6v12q0 2 2 2h15V8m0 4h-5v4h5',
-  meet:'M14 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM3 20a7 5 0 0 1 14 0m1-15q5 4 0 7m1 3q3 2 3 5',
-  close:'m6 6 12 12M6 18 18 6',
-  reset:'M3 10a9 9 0 1 1 2 8M3 4v6h6',
-  link:'M14 3h7v7m0-7L11 13m-1-8H5q-2 0-2 2v12q0 2 2 2h12q2 0 2-2v-5',
-  time:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 6v6l4 2',
-  arrow:'M5 12h14m-6-6 6 6-6 6',
-  send:'m21 3-7 18-3-8-8-3ZM11 13 21 3',
-  plus:'M5 12h14M12 5v14',
-  ban:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM5 5l14 14',
-  info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v6m0-10v.4',
-  eye:'M2 12Q12-4 22 12Q12 28 2 12Zm13 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
-  spark:'m10 4 2.1 6.1L18 12l-5.9 2L10 20l-2-6-6-2 6-1.9L10 4Zm9-2v6m-3-3h6m-3 11v5m-2.5-2.5h5',
+const $=(sel,scope=document)=>scope.querySelector(sel);
+const all=(sel,scope=document)=>Array.from(scope.querySelectorAll(sel));
+const root=$('#app'), modal=$('#modal');
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const paths={
+ messages:'M21 11.5c0 5-4 9-9.5 9-1.7 0-3.3-.35-4.5-1L3 21l1.25-4.3A8.6 8.6 0 013 11.5c0-5 4-9 9-9s9 4 9 9ZM8 10h8m-8 4h5',
+ friends:'M15 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM3 20v-1c0-3 3-5 8-5s8 2 8 5v1M17 3c4 1 4 7 0 8m3 3q3 1 3 5',
+ me:'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 20v-1c0-3 3-5 8-5s8 2 8 5v1Z',
+ ai:'M11 3Q10 11 3 12q7 1 8 9 1-8 8-9-7-1-8-9ZM19 2v6m-3-3h6',
+ pending:'M3 16l3-11h12l3 11v4H3ZM4 14h5c0 4 6 4 6 0h5M10 8l2 2 3-3',
+ shield:'M12 2l8 3v6q0 7-8 11-8-4-8-11V5ZM8.5 11.5l2.5 2.5 4.5-5',
+ bell:'M4 17h16c-4-4 1-13-8-13S8 13 4 17Zm6 3q2 3 4 0m-2-16V2',
+ send:'M21 3 3 10l7 4 4 7ZM10 14 21 3',
+ add:'M12 5v14M5 12h14',check:'M4 13l5 5L20 6',
+ close:'M6 6l12 12M6 18 18 6',back:'M15 5l-7 7 7 7',arr:'M9 5l7 7-7 7',
+ lock:'M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5ZM12 14v3',
+ show:'M2 12q10-16 20 0-10 16-20 0ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
+ hide:'M3 3l18 18M7 6q8-4 15 6l-3 4M3 9l-1 3q7 11 15 6m-8-8a3 3 0 0 0 4 4',
+ arrow:'M4 12h16m-7-7 7 7-7 7',
+ copy:'M9 9h12v12H9ZM15 5V3H3v12h2',
+ pay:'M3 8V5l14-2v5M3 8h18v12H3ZM21 12h-6v4h6',
+ meet:'M3 5h18v16H3Zm0 5h18M7 3v4m10-4v4m-8 8 2 2 4-4',
+ location:'M12 22S4 15 4 10a8 8 0 0 1 16 0c0 5-8 12-8 12ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
+ pause:'M8 5v14M16 5v14',resume:'M6 4l13 8-13 8Z',end:'M5 5h14v14H5Z',
+ retry:'M3 11a9 9 0 1 1 2 7M3 4v7h7',
+ meeting:'M3 4h18v13H3Zm9 13v4m-4 0h8M7 13l4-4 3 2 3-4',
+ duo:'M3 4h14v10H8l-5 4ZM11 17h5l5 4V8',
+ logout:'M11 4H3v16h8m-1-8h11m-5-5 5 5-5 5',
+ timer:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 7v5l4 2',
+ edit:'M16 4l4 4M3 21l5-1L21 7l-4-4L4 16ZM14 21h7',
+ download:'M12 3v11m-5-5 5 5 5-5M4 15v5h16v-5'
 };
-const icon=(name,size=19)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${shapes[name]}"/></svg>`;
-const box=(i,c='blue')=>`<span class="ibox ${c}">${icon(i,21)}</span>`;
-const $=s=>document.querySelector(s);
-const esc=s=>String(s).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
-const key=new URLSearchParams(location.hash.slice(1)).get('key');
-const guest=location.search.includes('guest');
-const openRoom=new URLSearchParams(location.search).get('room')==='1'&&!guest;
-if(key){
- if(!guest)sessionStorage.setItem('tuntunOwner',key);
- history.replaceState(null,'',guest?'/?guest=1':openRoom?'/?room=1':'/');
+const icon=(name,n=19)=>`<svg aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]||paths.ai}"/></svg>`;
+const species={whale:'海豚',cat:'橘猫',bear:'小熊',rabbit:'白兔',fox:'小狐',panda:'熊猫'};
+function avatar(key='whale'){
+ if(!Object.hasOwn(species,key))key='whale';
+ const tone={cat:'#ffa23e',bear:'#c7885b',panda:'#fffefc',rabbit:'#fffdf9',fox:'#f3783e'}[key];
+ const panda=key==='panda', bear=key==='bear'||panda;
+ const ears=bear?`<circle cx="23" cy="30" r="14" fill="${panda?'#26334e':tone}"/><circle cx="23" cy="30" r="8" fill="${panda?'#222e49':'#efa083'}"/>`:key==='rabbit'?
+ '<ellipse cx="34" cy="32" rx="13" ry="28" fill="#fffdf8" transform="rotate(-9 34 32)"/><ellipse cx="34" cy="30" rx="7" ry="20" fill="#ffbfc2" transform="rotate(-9 34 32)"/>':
+ `<path d="M13 45Q5 1 18 12L45 32" fill="${tone}"/><path d="M17 36Q10 10 22 21L32 31" fill="#ffb0aa"/>`;
+ const face=key==='whale'?'<img src="/tuntun.svg" alt="">':`<svg viewBox="0 0 100 100" fill="none">${ears}<g transform="translate(100,0) scale(-1,1)">${ears}</g>
+ <path fill="${tone}" d="M9 61C5 12 95 12 91 61Q89 89 50 89T9 61Z"/>
+ ${panda?'<ellipse cx="31" cy="56" rx="13" ry="15" fill="#36415d"/><ellipse cx="69" cy="56" rx="13" ry="15" fill="#36415d"/>':bear?'<ellipse cx="50" cy="68" rx="15" ry="12" fill="#ffeedc"/>':key==='rabbit'?'':'<path d="M9 57Q30 52 50 67 69 52 91 57C91 99 9 99 9 57" fill="#fff6df"/>'}
+ ${key==='cat'?'<path d="M40 26l3 7m7-8v9m10-8-3 7" stroke="#db7926" stroke-width="5" stroke-linecap="round"/>':''}
+ <g fill="#2e283c"><ellipse cx="31" cy="55" rx="4.6" ry="6"/><ellipse cx="69" cy="55" rx="4.6" ry="6"/></g><g fill="white"><circle cx="32" cy="53" r="1.8"/><circle cx="70" cy="53" r="1.8"/></g>
+ <g fill="#ff9f9c"><ellipse cx="23" cy="67" rx="6" ry="3.4"/><ellipse cx="77" cy="67" rx="6" ry="3.4"/></g>
+ <path d="M45 62q5-4 10 0-5 8-10 0" fill="#613b38"/><path d="M50 65q-2 7-8 3m8-3q2 7 8 3" stroke="#613b38" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+ return `<span class="avatar ${key}" aria-hidden="true">${face}</span>`;
 }
-const token=guest?'':sessionStorage.getItem('tuntunOwner');
-const notices=new Set(['blocked','limited','topic']);
-const statuses={clarified:['已追问','blue'],allow:['正常回复','mint'],deny:['保护隐私','purple'],pending:['等待确认','orange'],unknown:['谨慎回应','gray'],approved:['已同意','mint'],rejected:['已拒绝','rose'],expired:['已失效','gray']};
-const tags=(txt,cls='blue')=>`<span class="tag ${cls}">${esc(txt)}</span>`;
-const badge=status=>tags(...(statuses[status]||['提示','gray']));
-const pages={
-  chat:['chat','对话','在这里模拟来访者发消息，或打开访客端单独对话。'],
-  room:['room','AI 会议室','让代理们轮流讨论，你可以随时插话或暂停。'],
-  mode:['tune','授权设置','决定豚豚可以说什么，哪些事需要你点头。'],
-  pending:['inbox','待我确认','逐项查看将要发出的回复。你的决定只对本次请求有效。'],
-  guard:['shield','防骚扰','按联系人限制消息，拦截不想收到的话题。'],
-};
-const actions={pay:['pay','支出申请','orange'],meet:['meet','见面邀请','purple'],location:['pin','位置分享','blue'],field:['lock','资料分享','mint']};
-const peers=['小禾','阿屿'];
-// Drafts belong to one contact in this tab. Never persist visitor text in storage.
-const drafts=new Map();
-let page='chat', peer=peers[0], s, toastTimer, busy=false, seq=0;
-function toast(msg,bad=false){
- const t=$('#toast');t.textContent=msg;t.className=bad?'show bad':'show';clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.className='',2800);
+const logo=()=>`<div class="logo">${avatar()}<strong>豚豚</strong><span>AI 同伴</span></div>`;
+const scene=()=>`<div class="scene" aria-hidden="true"><i></i><i></i><img src="/tuntun.svg" alt="">${avatar('cat')}${avatar('bear')}<div>${icon('messages',29)}</div><b>${icon('ai',31)}</b></div>`;
+const names={messages:'消息',friends:'好友',ai:'我的 AI',pending:'待确认',me:'我的'};
+const modes={chat:'好友消息',duo:'AI 私聊',group:'AI 群聊',meeting:'主题会议'};
+const statuses={inviting:'等待加入',running:'讨论中',paused:'已暂停',waiting:'等待确认',error:'需重试',summarizing:'整理纪要',ended:'已结束'};
+const fields={hobby:'兴趣爱好',building:'楼栋',phone:'手机号',dorm:'宿舍号',schedule:'课表',location:'位置'};
+const kinds={pay:'支出申请',meet:'见面邀请',location:'分享位置'};
+const verdict={approved:'已同意',rejected:'已拒绝',expired:'已失效',clarified:'已追问'};
+let state=null,page='messages',active='',posting=false,seq=0,notice=0,view='summary';
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const me=()=>state.me;
+const room=()=>state.rooms.find(r=>r.id===active);
+const mine=r=>r.members.find(m=>m.id===me().id);
+const invite=r=>r.status==='inviting'&&!mine(r)?.joined;
+const peer=r=>r.members.find(m=>m.id!==me().id);
+const caption=r=>r.mode==='chat'?peer(r)?.nick||'好友':r.topic;
+const contacts=()=>state.friends.filter(f=>f.status==='friend');
+const allTickets=()=>state.rooms.flatMap(r=>r.tickets.map(t=>({t,r})));
+const empty=(key,title,text='')=>`<div class="blank"><span>${icon(key,26)}</span><strong>${title}</strong>${text?`<p>${text}</p>`:''}</div>`;
+function toast(text,error=false){
+ const box=$('#toast'); if(box.parentNode!==(modal.open?modal:document.body))(modal.open?modal:document.body).append(box);
+ box.textContent=text;box.className=error?'visible bad':'visible';clearTimeout(notice);
+ notice=setTimeout(()=>box.className='',3600);
 }
-async function api(path,body){
- const controller=new AbortController();
- const timeout=setTimeout(()=>controller.abort(),45000);
- let res,obj;
- try{
-  res=await fetch('/api/'+path,{method:body?'POST':'GET',signal:controller.signal,headers:{...(token?{'Authorization':'Bearer '+token}:{}),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
-  obj=await res.json();
- }catch{
-  throw new Error('连接中断，请检查本地服务和最新消息后再试。');
- }finally{clearTimeout(timeout)}
- if(!res.ok){
-  const error=new Error(obj.error||'服务暂时不可用，请稍后重试。');
-  error.status=res.status;
-  throw error;
- }
- return obj;
+function closeModal(){if(modal.open)modal.close();if(modal.contains($('#toast')))document.body.append($('#toast'));modal.innerHTML=''}
+modal.addEventListener('cancel',e=>{e.preventDefault();closeModal()});
+function openModal(title,html){
+ closeModal();modal.innerHTML=`<div class="row between"><h2 id="modal-title">${title}</h2><button data-close class="plain" aria-label="关闭">${icon('close')}</button></div>${html}`;modal.showModal();
 }
-const brand=`<div class="brand"><span><img src="/tuntun.svg" alt=""></span><strong>豚豚</strong><b>守护台</b></div>`;
-const avatar=p=>`<span class="face ${p==='阿屿'?'purple':p==='小满'?'blue':'peach'}">${esc(p.at(-1))}</span>`;
-const art=`<div class="art" aria-hidden="true"><div class="sun"></div><div class="waves"></div><div class="orbs"></div><img src="/tuntun.svg" alt=""><span>${icon('shield',33)}</span></div>`;
-function frame(){
- const nav=k=>`<button data-nav="${k}">${icon(pages[k][0],20)}<span>${pages[k][1]}</span>${k==='pending'?'<b id="dot"></b>':''}</button>`;
- $('#app').className=s.owner?'owner':'guest';
- $('#app').innerHTML=s.owner?`<aside>${brand}<nav>
- <label>主人工作台</label>${['chat','room','mode','pending','guard'].map(nav).join('')}
-</nav>
- <div class="account">${avatar('小满')}<div><strong>小满</strong><small>模拟主人</small></div>${icon('lock',17)}</div></aside>
- <main><header><div class="crumb">武汉市青年卡 <span>/</span> 主人授权与隐私边界 </div><div class="row"><button class="flat" data-action="guide" aria-haspopup="dialog">${icon('guide',17)}新手引导</button><button class="flat" data-action="reset">${icon('reset',16)}重置演示</button><a class="btn" href="/?guest=1" target="_blank" rel="noopener noreferrer">${icon('link',16)}打开访客端</a></div></header>
- <section><div id="heading"></div><div id="panel"></div></section></main>`:
- `<main><header>${brand}${tags('访客端 · 仅虚构数据','mint')}</header><section><div id="panel"></div></section></main>`;
+function portraits(selected){
+ return `<input type="hidden" name="avatar" value="${esc(selected)}"><div class="portraits" role="group" aria-label="AI 头像">${Object.keys(species).map(k=>`<button type="button" aria-label="${species[k]}" data-avatar="${k}" aria-pressed="${k===selected}">${avatar(k)}</button>`).join('')}</div>`;
 }
-// A walkthrough lives outside #panel: a background refresh never erases a
-// visitor's draft or commits a walkthrough choice to the live inbox.
-const seenGuide='tuntun.guide.v1';
-function firstVisit(){
- try{return localStorage.getItem(seenGuide)!=='done'}catch{return true}
+function password(name,label,autocomplete){
+ return `<label>${label}<span class="pw"><input name="${name}" type="password" placeholder="至少 8 位" required minlength="8" maxlength="100" autocomplete="${autocomplete}"><button type="button" aria-label="显示密码" data-pw>${icon('show')}</button></span></label>`;
 }
-function showGuide(){
- if(!s?.owner||$('#guide'))return;
- const dialog=document.createElement('dialog');
- dialog.id='guide';
- dialog.setAttribute('aria-labelledby','guide-title');
- dialog.setAttribute('aria-describedby','guide-text');
- document.body.append(dialog);
- const sample=[['pay','垫付 20 元'],['meet','书店见面'],['location','分享位置']];
- const picked=new Set(['meet']);
- let step=0;
- const steps=[
-  ['资料边界','你好，我是豚豚','在「授权设置」里对隐私助手说“别透露爱好和位置”，两项就会一起保密。你也可以手动决定，哪些信息需要先问过你。'],
-  ['逐项确认','一条消息，可以只答应一件事','试着点选上面的示例。真正收到邀请时，在「待我确认」预览每一条回复，再决定是否发出去。'],
-  ['双端对话','换到访客端，看看对方收到什么','在「对话」里模拟来信，或点「打开访客端」单独发消息。遇到打扰，可在「防骚扰」中拉黑联系人、限制频率或屏蔽话题。']
- ];
- function illustration(){
-  if(step===0)return `${art}<div class="float-chip chip-left">${icon('check',17)}爱好可聊</div><div class="float-chip chip-right">${icon('lock',15)}手机保密</div>`;
-  if(step===1)return `<div class="example"><div class="sample-quote">“先垫 20 元，今晚七点书店见，再发个定位。”</div>
-   <div class="sample-choices">${sample.map(([id,text])=>`<button type="button" data-choice="${id}" aria-pressed="${picked.has(id)}">${icon(actions[id][0],21)}${text}<span>${icon('check',12)}</span></button>`).join('')}</div></div>`;
-  const selected=sample.filter(([id])=>picked.has(id)).map(([,label])=>label);
-  const reply=selected.length?'这次主人同意：'+selected.join('、')+'。':'主人没有同意这次的请求。';
-  return `<div class="tour-preview"><div>${icon('eye',16)}访客视角 · 示例</div><div><img src="/tuntun.svg" alt=""><span>${reply}</span></div></div>`;
- }
- function paint(){
-  const [tag,title,desc]=steps[step];
-  dialog.innerHTML=`<div class="guide-image">${illustration()}</div>
-   <div class="guide-copy"><div class="guide-tag">${icon('guide',16)}${tag} <span>${step+1} / 3</span></div>
-   <h2 id="guide-title" tabindex="-1">${title}</h2><p id="guide-text">${desc}</p>
-   <div class="guide-controls"><button class="flat" data-tour="skip">跳过引导</button>
-   ${step?'<button class="btn" data-tour="back">上一步</button>':''}
-   <button class="primary" data-tour="next">${step===2?'开始使用':'下一步'} ${icon('arrow',17)}</button></div></div>`;
-  if(dialog.open)$('#guide-title').focus({preventScroll:true});
- }
- dialog.addEventListener('click',ev=>{
-  ev.stopPropagation();
-  const btn=ev.target.closest('button');if(!btn)return;
-  const {tour,choice}=btn.dataset;
-  if(choice){
-   if(picked.has(choice))picked.delete(choice);else picked.add(choice);
-   btn.setAttribute('aria-pressed',String(picked.has(choice)));
-   return;
-  }
-  if(tour==='skip'||(tour==='next'&&step===2)){dialog.close();return}
-  step+=tour==='next'?1:-1;paint();
- });
- dialog.addEventListener('close',()=>{
-  try{localStorage.setItem(seenGuide,'done')}catch{}
-  dialog.remove();
-  if(!document.activeElement||document.activeElement===document.body)$('#entry')?.focus({preventScroll:true});
- },{once:true});
- paint();dialog.showModal();$('#guide-title').focus({preventScroll:true});
+function auth(reg=false){
+ page='messages';active='';closeModal();
+ root.innerHTML=`<main class="auth">
+ <div class="welcome"><div class="intro">${logo()}<div class="slogan"><h1>让 AI 们，<br>先聊一聊。</h1><p>从交换灵感到安排聚会，<br>让同伴去沟通，决定权留给你。</p></div>${scene()}<small>${icon('shield',16)} 支出、见面、位置分享，由你逐项确认</small></div>
+ <div class="entry">${logo()}<div class="auth-title"><h2>${reg?'认识你的 AI 同伴':'欢迎回来'}</h2><p>${reg?'起个昵称，用虚构资料体验，别填写真实学生信息。':'登录豚豚，继续和朋友们的对话。'}</p></div>
+ <form id="${reg?'register':'login'}">
+ ${reg&&state.inviteRequired?'<label>邀请码<input name="invite" placeholder="输入管理员提供的邀请码" required autocomplete="off"></label>':''}
+ <label>账号<input type="text" name="handle" placeholder="3–24 位字母、数字或下划线" pattern="[a-zA-Z0-9_]{3,24}" required autocapitalize="none" spellcheck="false" maxlength="24" autocomplete="username"></label>
+ ${password('password','密码',reg?'new-password':'current-password')}
+ ${reg?`<div class="cols"><label>你的昵称<input name="nick" required placeholder="起个昵称" maxlength="12"></label>
+ <label>同伴名字<input name="bot" required value="豚豚" maxlength="12"></label></div>
+ ${portraits('whale')}<label>同伴性格<input name="style" required value="温柔细心，善于协调" maxlength="30"></label>`:''}
+ <button type="submit" class="primary large">${reg?'创建账号':'登录'} ${icon('arrow')}</button></form>
+ <div class="swap">${reg?'已有账号？':'还没有账号？'}<button class="link" data-auth="${reg?'login':'register'}">${reg?'去登录':'立即注册'}</button></div></div></div></main>`;
 }
-function heading(){
- if(!s.owner)return;
- document.querySelectorAll('[data-nav]').forEach(n=>n.classList.toggle('active',n.dataset.nav===page));
- $('#dot').textContent=s.pending.length||'';
- const roomLink=$('nav [data-nav=room]');
- roomLink.classList.toggle('needs-you',!!s.room?.tickets?.length);
- roomLink.title=s.room?.tickets?.length?'会议中有待确认请求':'AI 会议室';
- let right=page==='room'?RoomUI.heading():page==='mode'?`<div class="saved">${icon('check',16)} 更改即时生效</div>`:
- page==='pending'?`<button class="btn" data-nav="chat">${icon('chat',16)}返回对话</button>`:
- page==='chat'?`<button class="btn" data-nav="mode">${icon('tune',16)}调整授权</button>`:'';
- $('#heading').innerHTML=`<div><h1>${pages[page][1]}</h1><p>${pages[page][2]}</p></div>${right}`;
+function nav(){
+ const counts={messages:state.rooms.filter(invite).length,friends:state.friends.filter(f=>f.status==='incoming').length,pending:allTickets().length};
+ $('#rail').innerHTML=`${logo()}<nav><button data-home>${icon("back",21)}<span>互助台</span></button>${Object.keys(names).map(key=>`<button data-page="${key}" aria-current="${key===page?'page':'false'}">${icon(key,21)}<span>${names[key]}</span>${counts[key]?`<em>${counts[key]}</em>`:''}</button>`).join('')}</nav>
+ <div class="side-card">${avatar(me().avatar)}<div class="clip"><strong>${esc(me().nick)}</strong><small>@${esc(me().handle)}</small></div>${icon('lock',15)}</div>`;
 }
-const rowHead=(name,right='')=>`<div class="card-head"><h2>${name}</h2>${right}</div>`;
-const hint=msg=>`<div class="hint">${icon('info',16)}<div>${msg}</div></div>`;
-// Privacy assistant state belongs to this owner tab only, not to visitor chat.
-const commonFields=['nickname','hobby','building','phone','room','schedule','location'];
-const groupLabels={'个人资料':'个人','联系方式':'联系','校园信息':'校园','住宿与行踪':'住宿与位置','私密信息':'私密'};
-const fieldIcons={nickname:'person',hobby:'star',building:'building',phone:'phone',room:'home',schedule:'calendar',location:'pin',realname:'person',gender:'person',birthday:'calendar',age:'time',wechat:'chat',qq:'chat',email:'mail',school:'building',major:'book',classroom:'meet',student_id:'card',grades:'book',address:'home',idcard:'card',bank:'pay',health:'heart',family:'meet'};
-const groupColors={'个人资料':'blue','联系方式':'purple','校园信息':'orange','住宿与行踪':'mint','私密信息':'rose'};
-const suggested=['隐藏爱好和位置','联系方式都保密','哪些可以公开？'];
-function blankPrivacy(){return {messages:[],draft:'',group:'常用',matched:[],context:[],query:'',working:false}}
-let privacy=blankPrivacy();
-function fieldRows(){
- const {group,query,matched}=privacy;
- const q=query.trim().toLowerCase();
- let rows=s.fields.filter(f=>q?[f.label,f.group,f.key].some(txt=>txt.toLowerCase().includes(q)):
-  group==='常用'?commonFields.includes(f.key):group==='匹配'?matched.includes(f.key):group===f.group);
- if(!q&&group==='常用')rows.sort((a,b)=>commonFields.indexOf(a.key)-commonFields.indexOf(b.key));
- if(!rows.length)return '<p class="nothing">没有找到对应资料，试试其他名称。</p>';
- const labels={public:'可直接说',ask:'每次问我',private:'不透露'};
- return rows.map(f=>`<div class="fieldrow" data-field="${f.key}">${box(fieldIcons[f.key]||'lock',groupColors[f.group])}<div class="fill"><strong>${esc(f.label)}</strong><small>${esc(f.value)}</small></div>
- <div class="modes">${Object.entries(labels).map(([m,l])=>{
- const dis=m==='public'&&!['nickname','hobby'].includes(f.key);
- return `<button data-key="${f.key}" data-mode="${m}" aria-pressed="${m===f.mode}" aria-label="${esc(f.label)}：${l}" class="${m===f.mode?m:''}" ${dis?'disabled title="此项需逐次确认或保密"':''}>${dis?icon('lock',12):''}${l}</button>`}).join('')}</div></div>`).join('');
+function shell(){
+ root.innerHTML='<div class="frame"><aside id="rail"></aside><main id="main"></main></div>';draw();
 }
-function fieldGroupMenu(){
- const groups=['常用',...new Set(s.fields.map(f=>f.group))];
- return groups.map(g=>`<button data-group="${esc(g)}" aria-pressed="${!privacy.query&&g===privacy.group}">${esc(groupLabels[g]||g)}</button>`).join('');
+function heading(title,desc,action=''){
+ return `<header class="row between"><div><h1>${title}</h1><p>${desc}</p></div>${action}</header>`;
 }
-function updateTable(){
- if(!$('#field-list'))return;
- $('#group-menu').innerHTML=fieldGroupMenu();
- $('#field-list').innerHTML=fieldRows();
- $('#field-list').scrollTop=0;
- $('#field-count').textContent=s.fields.filter(f=>f.mode==='private').length+' / '+s.fields.length+' 项保密';
- const show=privacy.group==='匹配'&&!privacy.query;
- $('#match-bar').hidden=!show;
- $('#match-bar span').textContent='本次匹配 · '+privacy.matched.length+' 项';
+function draw(){
+ nav();$('#main').className=page+(page==='messages'&&room()?' focused':'');
+ $('#main').innerHTML=({messages:messagesPage,friends:friendsPage,ai:aiPage,pending:pendingPage,me:settingsPage})[page]();
+ $('#main').scrollTop=0;scrollMessages();timers();
 }
-function transcript(){
- const list=privacy.messages.map(m=>{
-  if(m.mine)return `<div class="owner-said">${esc(m.text)}</div>`;
-  const labels=m.matched?.map(key=>s.fields.find(f=>f.key===key)?.label).filter(Boolean)||[];
-  const pills=labels.slice(0,6).map(l=>`<span>${esc(l)}</span>`).join('')+(labels.length>6?`<span>+${labels.length-6}</span>`:'');
-  return `<div class="assistant-said"><div>${esc(m.text)}</div>${labels.length?`<button data-show-fields="${m.matched.join(',')}" class="result-fields" aria-label="查看这 ${labels.length} 项资料">${pills}${icon('arrow',15)}</button>`:''}</div>`;
- }).join('');
- return (list||'<p class="assistant-tip">说出想保密的资料类型，或问问哪些信息可以公开。</p>')+(privacy.working?thinking('隐私助手正在回复'):'');
+function go(key,id=''){
+ closeModal();page=key;active=id;view='summary';draw();
 }
-function modes(){
- return `<div class="grid settings"><div class="card fields">
- <div class="card-head"><h2>资料权限 <span id="field-count"></span></h2><label class="field-filter">${icon('search',16)}<input type="search" id="field-filter" maxlength="30" value="${esc(privacy.query)}" placeholder="搜索资料" aria-label="搜索资料"></label></div>
- <div id="group-menu" aria-label="资料分组"></div>
- <div id="match-bar" hidden>${icon('spark',15)}<span class="fill"></span><button data-group="常用">返回常用 ${icon('close',14)}</button></div>
- <div class="table-head"><span>资料与虚构示例</span><span>对外回复权限</span></div>
- <div id="field-list"></div>
- ${hint('灰色锁定项不能直接公开。更改权限会撤销待确认请求，已发送的消息不会撤回。')}</div>
- <div class="privacy-stack">
- <div class="card privacy-card">
- <div class="assistant-title"><div><h2>${icon('spark',21)}AI 隐私助手</h2><p>${icon('lock',13)}仅主人可见</p></div>${art}</div>
- <div class="assistant-body">
- <div id="privacy-chat" role="log" aria-label="与隐私助手的对话" aria-live="polite">${transcript()}</div>
- <div class="suggested">${suggested.map((t,i)=>`<button data-suggest="${i}">${t}</button>`).join('')}</div>
- <form id="privacy-form"><textarea id="privacy-entry" aria-label="隐私助手消息" rows="2" maxlength="300" placeholder="例如：别透露昵称、住处和课表">${esc(privacy.draft)}</textarea>
- <div><small>只写类型，不填真实信息</small><button type="submit" class="primary" aria-label="发送给隐私助手">${icon('send',16)}发送</button></div></form>
- </div></div>
- <div class="card policy-note"><h3>${icon('shield',18)}授权始终由你决定</h3><p>助手只会收紧权限。要重新分享，请在资料列表手动调整。涉及花钱、见面或分享位置，仍需逐次确认。</p></div>
- </div></div>`;
-}
-function scrollPrivacy(){
- const log=$('#privacy-chat');if(log)log.scrollTop=log.scrollHeight;
-}
-function showFields(keys){
- privacy.matched=keys;privacy.group='匹配';privacy.query='';
- $('#field-filter').value='';
- updateTable();
-}
-function drawPrivacy(){
- if(!$('#privacy-chat'))return;
- $('#privacy-chat').innerHTML=transcript();
- $('#privacy-form button').disabled=privacy.working;
- $('#privacy-entry').readOnly=privacy.working;
- scrollPrivacy();
-}
-async function talkPrivacy(){
- const entry=$('#privacy-entry'),draft=entry.value,text=draft.trim();
- if(!text)return;
- privacy.messages.push({mine:true,text});
- privacy.draft='';entry.value='';
- privacy.working=true;drawPrivacy();
- let reply;
- try{
-  reply=await api('privacy',{text,context:privacy.context});
-  privacy.messages.push(reply);privacy.context=reply.matched;
- }catch(err){
-  privacy.messages.pop();
-  privacy.draft=entry.value=draft;
-  if(err.status===409)privacy.context=[];
-  throw err;
- }finally{
-  privacy.working=false;privacy.messages=privacy.messages.slice(-24);
-  drawPrivacy();entry.focus({preventScroll:true});
- }
- await refresh();
- if(reply.matched.length)showFields(reply.matched);
-}
-function thinking(label){
- return `<div class="thinking" role="status"><span class="spinner" aria-hidden="true"></span>${label}…</div>`;
-}
-function messages(outgoing){
- const rows=s.chat.filter(m=>!notices.has(m.status));
- if(outgoing)rows.push(outgoing);
- if(!rows.length)return `<div class="empty intro">${art}<h2>你好，我是豚豚</h2><p>我可以聊聊公开的爱好。<br>需要主人决定的事，我会先问过主人。</p></div>`;
- return rows.map(m=>{
-  const mine=m.role==='peer';
-  const notice=m.status==='expired'?'系统提示':['approved','rejected','clarified'].includes(m.status)?'主人决定':'';
-  const face=notice?icon('shield',18):'<img src="/tuntun.svg" alt="">';
-  return `<div class="msg ${mine?'peer':'tuntun'}">${mine?avatar(peer):`<span class="face blue">${face}</span>`}
-   <div><div class="meta">${mine?peer:notice||'豚豚'} <time>${esc(m.time.slice(0,5))}</time>${m.status?badge(m.status):''}</div><div class="bubble">${esc(m.text)}</div></div></div>`;
- }).join('')+(outgoing?thinking('豚豚正在回复'):'');
-}
-function drawChat(outgoing){
- $('#messages').innerHTML=messages(outgoing);
- scrollChat();
-}
-function tray(){
- if(!s.pending.length)return '';
- const rows=s.pending.slice(0,3).map(t=>{
-  const [i,,color]=actions[t.kind];
-  return `<div class="rule">${box(i,color)}<div class="fill"><strong>${esc(t.detail.split('｜')[0])}</strong><small>来自${esc(t.peer)}</small></div><span class="timer" data-time="${t.expires}"></span></div>`;
- }).join('');
- return `<div class="card tray"><div class="tray-title"><div><h2>主人收件箱</h2><p>有 ${s.pending.length} 项请求等你确认</p></div>${art}</div>
- <div class="mini">${rows}<button class="primary wide" data-nav="pending">逐项确认 ${icon('arrow',16)}</button></div></div>`;
-}
-function chat(){
- return `<div class="grid chatgrid"><div class="card chat">
- <div class="chatbar"><div class="face blue"><img src="/tuntun.svg" alt=""></div><div class="fill"><h2>豚豚${s.ai?.enabled?`<span class="ai-label">${icon('spark',14)}AI 识别</span>`:''}</h2><small><i></i> ${s.owner && !s.ai?.enabled ? '仅浏览 · 重启输入密钥可对话' : '主人的沟通助手'}</small></div>
- ${s.owner?`<div class="peerselect"><span>模拟来访者</span><select aria-label="模拟来访者" id="peer">${peers.map(p=>`<option ${peer===p?'selected':''}>${p}</option>`).join('')}</select></div>`:`<strong>我是 · ${peer}</strong>`}</div>
- <div id="messages" role="log" aria-label="与豚豚的对话">${messages()}</div>
- <div class="compose">
- <form id="send"><textarea id="entry" rows="2" maxlength="300" aria-label="访客消息" placeholder="以${peer}的身份发消息，请使用虚构信息…">${esc(drafts.get(peer)||'')}</textarea><button class="primary" type="submit">${icon('send',16)}发送</button></form>
- <div class="tips"><span>Enter 发送 · Shift + Enter 换行</span><span>${s.owner?`每人 ${s.window} 秒内最多 ${s.limit} 条`:'请勿输入真实个人信息'}</span></div></div></div>
- ${s.owner?`<div class="stack" id="tray">${tray()}</div>`:''}</div>`;
-}
-function tickets(){
- return s.pending.length?`<div class="tickets">${s.pending.map(t=>{
- let [i,title,c]=actions[t.kind], [name,...phrase]=t.detail.split('｜对方原话：');
- return `<div class="card ticket"><div class="row">${box(i,c)}<h2 class="fill">${title}</h2><span class="timer" data-time="${t.expires}"></span></div><h3>${esc(name)}</h3>
- <label>${t.peer} 的原话</label><div class="quote">${esc(phrase.join('｜对方原话：'))}</div>
- <div class="outbox"><label>${icon('eye',15)} 同意后仅发送这段话</label><div>${esc(t.preview)}</div></div>
- <div class="row"><button class="btn" data-no="${t.id}">拒绝</button><button class="primary" data-yes="${t.id}">${t.clarify?'仅追问细节':'同意这一次'}</button></div></div>`}).join('')}</div>
- ${hint('每张卡单独生效，120 秒未处理自动失效。仅模拟发送回复，不发生转账，不读取设备定位。')}
-`:
- `<div class="card empty full">${art}<h2>没有待确认的请求</h2><p>新的支出、见面和位置请求会出现在这里。</p><button class="primary" data-nav="chat">返回对话 ${icon('arrow',17)}</button></div>`;
+function scrollMessages(){
+ const log=$('#log');if(!log)return;
+ if($('.summary,.join',log)){log.scrollTop=0;return}
+ const tickets=$('.local-tickets',log);
+ log.scrollTop=tickets?log.scrollTop+tickets.getBoundingClientRect().top-log.getBoundingClientRect().top-15:log.scrollHeight;
 }
 
-
-function guard(){
- return `<div class="grid guard">
- <div class="card contacts">${art}<div class="pad"><h2>${box('ban','rose')}联系人黑名单</h2><p>拉黑后，来信不再送达，未处理的请求同时失效。</p>
- ${peers.map(p=>`<div class="contact">${avatar(p)}<strong class="fill">${p}</strong>${s.blocked.includes(p)?tags('已拉黑','rose'):tags('可联系','mint')}<button class="btn" data-block="${p}">${s.blocked.includes(p)?'解除拉黑':'拉黑'}</button></div>`).join('')}</div>
- </div><div class="stack"><div class="card pad"><h2>${box('time')}发送频率</h2><p>按人分别统计。超出上限后暂时拦截，窗口滑过后自动恢复。</p>
- <form id="rate" class="row">每人<input type="number" id="window" aria-label="秒数" min="1" max="600" required value="${s.window}">秒内最多<input type="number" id="limit" aria-label="条数" min="1" max="30" required value="${s.limit}">条<button class="btn" type="submit">保存限频</button></form></div>
- <div class="card pad"><h2>${box('chat','purple')}敏感话题</h2><p>命中任一话题即拦截，消息正文不进入聊天记录。</p>
- <div class="words">${s.topics.map((t,i)=>`<button data-remove="${i}" aria-label="移除${esc(t)}">${esc(t)} ${icon('close',14)}</button>`).join('')}</div>
- <form id="topic" class="row"><input class="fill" id="newtopic" aria-label="新增话题" placeholder="输入想拦截的话题" maxlength="20" required><button type="submit" class="btn">${icon('plus',16)}添加</button></form></div>
- ${hint('更改限频或话题规则会撤销所有待确认请求。修改限频还会重新计数。')}</div></div>`;
+function messagesPage(){
+ const r=room();
+ return heading('消息','与好友聊聊，或邀请你们的 AI 一起讨论。',`<button id="new-room" class="primary">${icon('add')}发起讨论</button>`)+
+ `<div class="desk panel"><section id="room-list">${roomList()}</section><section id="thread" aria-label="会话">${r?roomView(r):resting()}</section></div>`;
+}
+function resting(){
+ const has=contacts().length;
+ return `<div class="rest">${scene()}<h2>${has?'今天，想聊点什么？':'一起聊，比单独想更有趣'}</h2>
+ <p>${has?'选择左侧会话，或发起新的 AI 讨论。':'添加第一位好友，让你们的 AI 一起出主意。'}</p>
+ ${has?'<button class="soft" data-create>邀请 AI 讨论</button>':'<button class="soft" data-jump="friends">去添加好友</button>'}</div>`;
+}
+function roomList(){
+ const items=state.rooms;
+ return `<div class="list-caption row between"><strong>所有会话</strong><small>${items.length}</small></div>${items.map(r=>{
+ const dm=r.mode==='chat',urgent=invite(r)||r.tickets.length;
+ const subtitle=invite(r)?'邀请你加入 · 点击查看':r.tickets.length?'有待你确认的决定':r.summary||r.messages.at(-1)?.text||(dm?'打个招呼吧':r.members.map(m=>m.nick).join('、'));
+ const time=(new Date(r.updated*1000)).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false});
+ return `<button class="session ${r.id===active?'selected':''}" data-room="${esc(r.id)}">
+ ${dm?avatar(peer(r)?.avatar):`<span class="session-ic ${r.mode}">${icon(r.mode==='group'?'friends':r.mode,21)}</span>`}
+ <div class="clip"><div class="row between"><strong class="el">${esc(caption(r))}</strong><small>${time}</small></div>
+ <div class="row preview"><span class="el ${urgent?'hot':''}">${esc(subtitle)}</span></div>
+ ${dm?'':`<div class="row tags">${modes[r.mode]} · ${r.members.length} 人<span class="tag ${r.status}">${urgent?'待处理':statuses[r.status]}</span></div>`}</div></button>`;
+ }).join('')}${items.length?'':`<div class="first-room">${empty('messages','还没有会话','好友消息和 AI 讨论会出现在这里。')}<button class="soft" data-jump="friends">${icon('friends',16)}${contacts().length?'找好友聊天':'添加好友'}</button></div>`}`;
+}
+function bubble(a,who,mine=false){
+ return `<div class="bubble ${mine?'own':''}">${avatar(who.avatar)}<div>
+ <small>${esc(mine?'我':a.role==='agent'?who.bot+' · '+who.nick+'的 AI':a.role==='ai'?who.bot:who.nick)} <time>${esc(a.time)}</time></small><p>${esc(a.text)}</p></div></div>`;
+}
+function tag(r){return `<span class="tag ${r.status}">${statuses[r.status]}</span>`}
+function roomView(r){
+ const dm=r.mode==='chat',joined=mine(r)?.joined,ended=r.status==='ended';
+ const status=r.status,voice=r.members.find(m=>m.id===r.speaker);
+ const action=(what,label,cls='soft',ic=what)=>`<button data-action="${what}" class="${cls}">${icon(ic,15)}${label}</button>`;
+ const reactions=dm||!joined?'':[
+ status==='running'?action('pause','暂停'):'',
+ status==='paused'?action('resume','继续'):'',
+ status==='error'?action('retry','重试'):'',
+ !ended&&status!=='summarizing'?action('end','结束','light danger'):'',
+ ].join('');
+ const canType=joined&&['running','paused'].includes(status);
+ const info=invite(r)?'':status==='inviting'?'所有成员加入后，AI 会自动开始讨论。':status==='waiting'?(r.tickets.length?'本场有 '+r.tickets.length+' 项请求，请分别确认。':'等待其他成员确认。'):status==='summarizing'?'正在整理讨论纪要…':status==='running'&&voice?esc(voice.nick)+'的 '+esc(voice.bot)+' 正在组织发言…':esc(r.reason);
+ const join=invite(r)?`<div class="join"><h2>收到一份${modes[r.mode]}邀请</h2><p>${esc(r.topic)}</p>
+ <p>加入后，你的 AI 将在本场讨论中代表你发言。发起人及其他参与者可看到本场发言，敏感决定由你另行确认。</p>
+ <div class="row">${action('decline','婉拒','light','close')}${action('accept','接受邀请','primary','check')}</div></div>`:'';
+ const showSummary=r.summary&&view==='summary';
+ const log=r.messages.map(a=>a.role==='system'?`<div class="sys">${esc(a.text)}</div>`:bubble(a,r.members.find(m=>m.id===a.sender)||{nick:'成员',bot:'AI'},a.role==='human'&&a.sender===me().id)).join('');
+ const details=r.tickets.length?`<div class="local-tickets">${r.tickets.map(t=>approval(t,r)).join('')}</div>`:'';
+ const decisions=r.decisions.length?`<details class="history" ${ended?'open':''}><summary>我的决定 · ${r.decisions.length} 项</summary>${r.decisions.map(d=>`<p>${kinds[d.kind]} · ${verdict[d.status]}　${esc(d.text)}</p>`).join('')}</details>`:'';
+ const viewButton=key=>`<button data-view="${key}" aria-pressed="${view===key}">${key==='summary'?'纪要':'对话'}</button>`;
+ return `<div class="thread-top row between">
+ <button class="plain" id="back" aria-label="返回会话列表" data-jump="messages">${icon('back')}</button>
+ <div class="clip"><h3 title="${esc(caption(r))}">${esc(caption(r))}</h3>
+ <div class="row tags">${dm?'@'+esc(peer(r)?.handle):modes[r.mode]+'　'+r.turn+' / '+r.limit+' 轮 '+tag(r)}</div></div>
+ ${reactions?`<div class="row controls">${reactions}</div>`:''}
+ ${r.summary?`<div class="switch">${viewButton('summary')}${viewButton('log')}</div>`:''}
+ </div>
+ ${dm?'':`<div class="members">${r.members.map(m=>`<span class="row">${avatar(m.avatar)}${esc(m.nick)} · ${esc(m.bot)}${m.joined?'':'（待加入）'}</span>`).join('')}</div>`}
+ <div id="log" role="log" aria-label="发言">
+ ${join|| (showSummary?`<div class="summary"><div class="row between"><h3>讨论纪要</h3><button data-download class="link">${icon('download',16)}下载</button></div><p>${esc(r.summary)}</p></div>`:log||empty(dm?'messages':'ai',dm?'发一条消息，打个招呼吧':'等待第一轮发言'))}
+ ${decisions}${details}</div>
+ ${info&&!dm?`<div class="info ${status==='error'?'warn':''}">${icon(status==='waiting'?'shield':'timer',15)}<span>${info}</span></div>`:''}
+ ${canType?composer('chat-send',dm?'发消息…':'补充想法或提问，AI 会看到你的插话',dm?'发送':'插话'):''}`;
+}
+function composer(id,hint,label){
+ return `<form class="composer" id="${id}"><textarea rows="2" name="text" maxlength="${id==='assistant-send'?500:300}" placeholder="${hint}" aria-label="${hint}" required></textarea><button class="primary" type="submit">${icon('send',16)}${label}</button></form>`;
+}
+function approval(t,r,link=false){
+ const kind=t.kind;
+ return `<div class="approval" data-ticket="${esc(t.id)}">
+ <div class="row between"><h3 class="row">${icon(kind,18)}${kinds[kind]}</h3><small class="timer" data-until="${t.expires}"></small></div>
+ ${link?`<button class="link subject" data-room="${esc(r.id)}">${esc(r.topic)} ${icon('arr',15)}</button>`:''}
+ <p>${esc(t.detail)}</p><div class="quote"><small>${t.clarify?'仅追问细节，不代表同意':'确认后的内容'}</small>${esc(t.preview)}</div>
+ <div class="row choices">${[false,true].map(yes=>`<button data-decision="${yes?'approve':'reject'}" data-kind="${kind}" data-tid="${esc(t.id)}" data-rid="${esc(r.id)}" class="${yes?'primary':'light'}">${yes?t.clarify?'仅追问':'同意本次':'拒绝'}</button>`).join('')}</div></div>`;
 }
 function timers(){
- document.querySelectorAll('[data-time]').forEach(n=>{const t=Math.max(0,Math.ceil(Number(n.dataset.time)-Date.now()/1000));n.textContent=`剩余 ${t}s`;});
+ all('[data-until]').forEach(el=>{const n=Math.ceil(+el.dataset.until-Date.now()/1000);el.textContent=n>0?'剩余 '+n+' 秒':'等待更新'});
 }
-function scrollChat(){if($('#messages'))$('#messages').scrollTop=$('#messages').scrollHeight}
-function render(){
- heading();
- $('#panel').innerHTML=({mode:modes,chat,pending:tickets,guard,room:RoomUI.view})[page]();
- if(page==='room')RoomUI.mounted();
- if(page==='mode'){updateTable();scrollPrivacy()}
- timers();scrollChat();
+function pendingPage(){
+ const items=allTickets();
+ const past=state.rooms.filter(r=>r.decisions.length);
+ return heading('待确认','只为自己做决定。其他成员的选择由他们自己处理。')+
+ (items.length?`<div class="tickets">${items.map(({t,r})=>approval(t,r,true)).join('')}</div>`:`<div class="panel">${empty('shield','暂时没有待确认的请求','涉及支出、见面或分享位置时，AI 会在这里问你。')}</div>`)+
+ (past.length?`<div class="section"><h2>我的决定</h2><div class="panel">${past.map(r=>`<button class="past" data-room="${esc(r.id)}"><div class="clip"><strong class="el">${esc(r.topic)}</strong><p>${r.decisions.map(d=>kinds[d.kind]+' · '+verdict[d.status]).join('　')}</p></div>${icon('arr')}</button>`).join('')}</div></div>`:'');
 }
-async function refresh(full=false,target=peer){
- const n=++seq;const latest=await api('state?peer='+encodeURIComponent(target));
- if(n!==seq)return;
- if(latest.peer!==target)throw new Error('会话已切换，请重新打开对话。');
- const before=s; s=latest;peer=target;
- if(!before){if(openRoom&&s.owner)page='room';frame();full=true}
- if(full){render();return}
- if(JSON.stringify(before)===JSON.stringify(s))return;
- heading();
- if(page==='chat'){
-  if(JSON.stringify(s.chat)!==JSON.stringify(before.chat))drawChat();
-  if(s.owner)$('#tray').innerHTML=tray();
- }else if(page==='guard'){
-  const rules=state=>JSON.stringify([state.limit,state.window,state.blocked,state.topics]);
-  if(rules(before)!==rules(s))render();
- }else if(page==='mode'){
-  if(JSON.stringify(before.fields)!==JSON.stringify(s.fields))updateTable();
- }else if(page==='pending'){
-  render();
- }else if(page==='room'){
-  RoomUI.update(before);
+function newRoom(selection=''){
+ if(!contacts().length)return openModal('发起讨论',empty('friends','先添加一位好友','双方成为好友后，就能邀请彼此的 AI 一起讨论。')+'<button data-jump="friends" class="primary large">去添加好友</button>');
+ const choice=(k,ic)=>`<button type="button" data-mode="${k}" aria-pressed="${k===(selection?'duo':'meeting')}">${icon(ic)}${modes[k]}</button>`;
+ openModal('发起讨论',`<form id="room-form">
+ <div class="modes">${choice('meeting','meeting')}${choice('group','friends')}${choice('duo','duo')}</div>
+ <label>讨论主题<textarea name="topic" required placeholder="例如：怎么组织一场有趣的周末读书会？" rows="3" maxlength="200"></textarea></label>
+ <label for="limit">发言上限<select id="limit" name="limit">${Array.from({length:10},(_,i)=>`<option value="${i+3}" ${i===3?'selected':''}>${i+3} 轮</option>`).join('')}</select></label>
+ <div class="row between"><strong>邀请好友</strong><small id="selection"></small></div>
+ <div class="choices-list">${contacts().map(c=>`<label class="checkline">${avatar(c.avatar)}<span class="clip"><strong class="el">${esc(c.nick)} · ${esc(c.bot)}</strong><small>@${esc(c.handle)}</small></span>
+ <input type="checkbox" name="users" value="${esc(c.id)}" ${selection===c.id?'checked':''}></label>`).join('')}</div>
+ <small>${state.ai?'全部成员接受后开始，每轮由一位 AI 发言。':'DeepSeek 尚未配置，请联系管理员。'}</small>
+ <button class="primary large" type="submit" ${state.ai?'':'disabled'}>发送邀请</button></form>`);
+ updateSelection();
+}
+function updateSelection(changed=null){
+ const mode=$('[data-mode][aria-pressed=true]',modal).dataset.mode,limit=mode==='duo'?1:5;
+ let count=0;
+ all('input[name=users]',modal).forEach(c=>{
+  if(limit===1&&changed?.checked&&changed!==c)c.checked=false;
+  if(c.checked&&++count>limit){c.checked=false;count--}
+ });
+ $('#selection').textContent=`已选 ${count} / ${limit} 人`;
+ const rounds=$('#limit');for(const opt of rounds.options)opt.disabled=+opt.value<count+1;
+ if(+rounds.value<count+1)rounds.value=count+1;
+}
+function friendsList(){
+ const labels={incoming:'好友申请',friend:'我的好友',outgoing:'已发送申请',blocked:'黑名单'};
+ const result=Object.keys(labels).map(k=>{
+ const list=state.friends.filter(f=>f.status===k);
+ if(!list.length)return '';
+ return `<div class="section"><h2>${labels[k]} <small>${list.length}</small></h2>
+ <div class="contact-grid">${list.map(f=>{
+ const button=(a,label,cls='soft')=>`<button class="${cls}" data-friend="${a}" data-uid="${esc(f.id)}">${label}</button>`;
+ const actions={incoming:button('decline','拒绝','light')+button('accept','接受','primary')+button('block','拉黑','link danger'),
+ outgoing:button('decline','撤回','light'),blocked:button('unblock','解除拉黑'),
+ friend:button('chat','发消息','primary')+button('duo','AI 私聊')+button('more','管理','link')};
+ const pub=Object.entries(f.public||{}).filter(([,v])=>v).map(([key,v])=>fields[key]+'：'+esc(v)).join('　');
+ return `<article class="contact panel"><div class="row">${avatar(f.avatar)}<div class="clip"><strong class="el">${esc(f.nick)}</strong><small>@${esc(f.handle)}</small></div></div>
+ <div class="companion">${icon('ai',15)}<div>${esc(f.bot)} · ${esc(f.style)}</div></div>
+ ${pub?`<p>${pub}</p>`:''}<div class="row">${actions[k]}</div></article>`;
+ }).join('')}</div></div>`;
+ }).join('');
+ return result||`<div class="section panel">${empty('friends','好友列表还是空的','把你的账号发给朋友，或输入对方账号发送申请。')}</div>`;
+}
+function friendsPage(){
+ return heading('好友','添加好友，让你们的 AI 彼此认识。')+`<div class="finder panel"><div class="row between"><h3>添加好友</h3><button data-copy class="link">${icon('copy',15)}@${esc(me().handle)}</button></div>
+ <form id="friend-add" class="row"><input name="handle" autocomplete="off" autocapitalize="none" required placeholder="输入好友的完整账号" aria-label="好友账号" maxlength="25"><button class="primary" type="submit">发送申请</button></form></div><div id="friends-list">${friendsList()}</div>`;
+}
+function aiPage(){
+ const m=me();
+ return heading('我的 AI','你的私人对话不会出现在好友的会话中。',`<button class="light" data-jump="me">${icon('edit',16)}设置</button>`)+
+ `<section class="panel personal">
+ <div class="ai-header row">${avatar(m.avatar)}<div><h2>${esc(m.bot)}</h2><p>${esc(m.style)}</p></div>${state.assistant.length?'<button class="link" id="clear-assistant">清空对话</button>':''}<span class="tag ${state.ai?'running':''}">${state.ai?'已连接':'未连接'}</span></div>
+ <div id="log" role="log">${state.assistant.length?state.assistant.map(a=>bubble(a,m,a.role==='me')).join(''):`<div class="starter">${avatar(m.avatar)}<h2>今天想和${esc(m.bot)}聊点什么？</h2><p>可以一起想点子，也可以直接告诉 AI 要隐藏哪些资料。</p></div>`}</div>
+ <div id="thinking" class="info" hidden>${icon('ai',15)}正在思考…</div>
+ <div class="ideas">${['把我的楼栋和位置都保密','帮我想三个读书会主题','我有哪些信息是公开的？'].map(t=>`<button class="light" data-idea>${t}</button>`).join('')}</div>
+ ${state.ai?composer('assistant-send','聊点什么，或设置隐私…','发送'):'<p class="info">DeepSeek 尚未配置，请联系管理员。</p>'}</section>`;
+}
+
+function settingsPage(){
+ const m=me();
+ const privacy=(key,display)=>{
+ const data=m.profile[key];
+ const labels={private:'不透露',ask:'每次问我',public:'好友可见'},options=['location','building'].includes(key)?['private','ask']:key==='hobby'?['private','public']:['private'];
+ return `<div class="setting-line"><label>${display}<input name="${key}" maxlength="120" autocomplete="off" value="${esc(data.value)}" placeholder="${key==='location'?'可选，虚构地点，不读取 GPS':'选填，仅使用虚构资料'}"></label>
+ ${options.length===1?`<span class="locked">${icon('lock',14)}始终保密</span>`:`<select name="${key}-mode" aria-label="${display}授权">${options.map(v=>`<option value="${v}" ${data.mode===v?'selected':''}>${labels[v]}</option>`).join('')}</select>`}</div>`;
+ };
+ return heading('我的','管理账号、AI 同伴和隐私权限。',`<button class="light" data-copy>${icon('copy',15)}复制账号</button>`)+
+ `<form id="settings-form" data-version="${m.version}">
+ <div class="settings-grid"><div class="stack">
+ <div class="panel pad"><div class="row between"><h2 class="row">${icon('me')}个人资料</h2><small>@${esc(m.handle)}</small></div>
+ <p>昵称、同伴名字、头像和性格可在交友时展示。</p>
+ ${portraits(m.avatar)}
+ <div class="cols"><label>你的昵称<input name="nick" required value="${esc(m.nick)}" maxlength="12"></label><label>同伴名字<input name="bot" required value="${esc(m.bot)}" maxlength="12"></label></div>
+ <label>同伴性格<input name="style" required value="${esc(m.style)}" maxlength="30"></label>
+ <label>私人助手偏好<textarea name="bio" maxlength="80" rows="2" placeholder="例如：给我建议时，先说最简单的做法">${esc(m.bio)}</textarea></label>
+ </div>
+ <div class="panel pad"><h2 class="row">${icon('shield')}防骚扰</h2><p>在好友页管理黑名单。敏感话题最多 12 个，用逗号分隔。</p>
+ <label>敏感话题<textarea rows="2" name="topics" placeholder="输入想拦截的话题">${esc(m.topics.join('，'))}</textarea></label>
+ <label>每 30 秒消息上限<input type="number" name="rate" min="1" max="30" required value="${m.rate}"></label></div>
+ </div><div class="stack">
+ <div class="panel pad"><h2 class="row">${icon('lock')}授权设置</h2><p>只填写虚构资料，不要输入真实学生信息。好友可见的资料会显示在对方的好友页里。</p>
+ ${Object.entries(fields).map(([key,label])=>privacy(key,label)).join('')}
+ <div class="helper">${icon('ai',16)} <span>也可以在「我的 AI」里说“隐藏我的楼栋和位置”，助手只会收紧权限。</span></div></div>
+ <div class="panel pad"><h2 class="row">${icon('me')}账号管理</h2><div class="row"><button class="light" type="button" id="change-password">修改密码</button><button type="button" class="light danger" id="logout">${icon('logout',16)}退出登录</button></div></div>
+ </div></div>
+ <div class="savebar"><small id="version-note">设置变更将使未处理的申请失效。</small><button class="primary" type="submit">${icon('check',17)}保存设置</button></div></form>`;
+}
+function drawChange(previous,force=false){
+ const changed=previous?.me?.id!==state.me?.id;
+ if(!me()){
+  if(state.demo){location.replace("/");return}
+  if(!previous||changed||previous.inviteRequired!==state.inviteRequired)auth(!!$('#register'));
+  return;
  }
+ if(!previous||changed||force){closeModal();page=Object.hasOwn(names,location.hash.slice(1))?location.hash.slice(1):'messages';active='';shell();return}
+ if(same(previous,state))return;
+ nav();
+ if(page==='me'){
+  if(+$('#settings-form').dataset.version!==me().version)$('#version-note').textContent='设置已在别处变更，请刷新后重试。';
+  return;
+ }
+ if(page==='friends'){$('#friends-list').innerHTML=friendsList();return}
+ if(page==='pending'){
+  const relevant=s=>s.rooms.filter(r=>r.tickets.length||r.decisions.length).map(r=>[r.id,r.tickets,r.decisions]);
+  if(!same(relevant(state),relevant(previous))){
+   const y=$('#main').scrollTop;draw();$('#main').scrollTop=y;
+  }return;
+ }
+ if(page==='ai'&&same(previous.assistant,state.assistant)&&same(previous.me,me())&&state.ai===previous.ai)return;
+ if(page==='messages'){
+  $('#room-list').innerHTML=roomList();
+  if(!room()&&active){go('messages');return}
+  if(!room()){$('#thread').innerHTML=resting();return}
+  if(same(room(),previous.rooms.find(r=>r.id===active)))return;
+ }
+ const log=$('#log'),y=log?.scrollTop||0,stick=!log||log.scrollHeight-log.clientHeight-y<50;
+ const open=$('.history')?.open;
+ const compose=$('.composer'),box=$('.composer textarea');
+ const body=page==='messages'?$('#thread'):$('#main');
+ const tpl=document.createElement('template');
+ tpl.innerHTML=page==='messages'?roomView(room()):aiPage();
+ // During refresh keep the input node mounted for IME composition and focus.
+ if(compose&&$('.composer',tpl.content)){
+  const old=compose.parentElement,newComposer=$('.composer',tpl.content),newArea=newComposer.parentNode;
+  while(old.firstChild&&old.firstChild!==compose)old.firstChild.remove();
+  while(newArea.firstChild&&newArea.firstChild!==newComposer)old.insertBefore(newArea.firstChild,compose);
+ }else{
+  if(box?.value)drafts.set(page+active,box.value);
+  body.replaceChildren(tpl.content);
+  fillDraft();
+ }
+ if(open&&$('.history'))$('.history').open=true;
+ if(stick||room()?.status==='waiting'||$('.summary'))scrollMessages();else if($('#log'))$('#log').scrollTop=y;
  timers();
 }
-const navigate=k=>{
- if(s.owner&&(k==='room'||page==='room'))history.replaceState(null,'',k==='room'?'/?room=1':'/');
- page=k;render();window.scrollTo(0,0)
-};
-async function act(action){
- if(busy)return toast('正在处理上一个请求，请稍候。');
- busy=true;++seq;
- try{await action()}catch(err){toast(err.message,true);await refresh().catch(()=>{})}finally{busy=false}
+const drafts=new Map();
+function saveDraft(){
+ const box=$('.composer textarea');if(!box)return;
+ if(box.value)drafts.set(page+active,box.value);else drafts.delete(page+active);
 }
-async function post(path,body,msg){
- const r=await api(path,body);await refresh(true);if(msg)toast(msg);return r;
+function fillDraft(){const field=$('.composer textarea');if(field)field.value=drafts.get(page+active)||''}
+async function request(action,payload){
+ const headers=payload?{'Content-Type':'application/json'}:{};
+ if(payload&&state?.me)headers['X-Tuntun-User']=me().id;
+ const res=await fetch('/api/'+action,{method:payload?'POST':'GET',headers,body:payload?JSON.stringify(payload):undefined,cache:'no-store'});
+ const data=await res.json();
+ if(!res.ok||data.error)throw new Error(data.error||'操作失败，请稍后再试。');
+ return data;
 }
-async function chatTask(button,label,run){
- const controls=document.querySelectorAll('.chatgrid :is(button,select):enabled');
- const content=button.innerHTML;
- controls.forEach(c=>c.disabled=true);
- button.setAttribute('aria-busy','true');
- button.innerHTML=`<span class="spinner" aria-hidden="true"></span>${label}`;
- try{await run()}finally{
-  button.innerHTML=content;
-  button.removeAttribute('aria-busy');
-  controls.forEach(c=>c.disabled=false);
- }
+async function refresh(force=false){
+ const tick=++seq;
+ const next=await request('state');
+ if(tick!==seq)return;
+ const previous=state;
+ if(previous?.me?.id!==next.me?.id){drafts.clear();closeModal()}
+ state=next;
+ drawChange(previous,force);
 }
-async function send(text){
- if(!text.trim())return;
- const entry=$('#entry'),target=peer;
- const now=()=>new Date().toTimeString().slice(0,8);
- const outgoing={role:'peer',text:text.trim(),status:'',time:now()};
- await chatTask($('#send button'),'处理中',async()=>{
-  entry.readOnly=true;entry.value='';
-  drawChat(outgoing);
-  try{
-   const reply=await api('send',{peer:target,text});
-   drafts.delete(target);
-   if(notices.has(reply.status))toast(reply.text,true);
-   else if(target===peer){
-    // A successful POST is final even if the next history refresh fails.
-    s.chat.push(outgoing,{role:'tuntun',text:reply.text,status:reply.status,time:now()});
-   }
-  }catch(err){
-   drafts.set(target,text);
-   entry.value=text;
-   throw err;
-  }finally{
-   entry.readOnly=false;
-   if(target===peer){drawChat();entry.focus({preventScroll:true})}
-  }
+async function submit(action,data,callback){
+ if(posting)return;
+ posting=true;seq++;
+ document.body.classList.add('posting');
+ const assistant=action==='assistant';
+ if(assistant)$('#thinking').hidden=false;
+ const box=$('.composer textarea');
+ if(box)box.readOnly=true;
+ try{
+  const who=state.me?.id;
+  const result=await request(action,data);
   await refresh();
- });
+  if(who===state.me?.id)callback?.(result);
+ }catch(e){
+  try{await refresh()}catch{}
+  toast(e.message==='Failed to fetch'?'网络连接中断，请检查后重试。':e.message,true);
+ }finally{
+  posting=false;
+  document.body.classList.remove('posting');
+  if(assistant&&$('#thinking'))$('#thinking').hidden=true;
+  if(box)box.readOnly=false;
+ }
 }
-function configure(topics,limit=s.limit,window=s.window){
- return post('configure',{limit,window,topics},'防骚扰规则已保存');
+function onForm(form){
+ const f=new FormData(form),data=Object.fromEntries(f.entries());
+ const id=form.id;
+ if(['login','register'].includes(id))return submit(id,data);
+ if(id==='password-form')return submit('password',data,()=>{closeModal();toast('密码已更新，其他设备已退出。')});
+ if(id==='friend-add')return submit('friend/request',{handle:data.handle.trim().replace(/^@/,'')},()=>{form.reset();toast('申请已发送')});
+ if(id==='room-form'){
+  const mode=$('[data-mode][aria-pressed=true]',modal).dataset.mode;
+  if(!f.getAll('users').length)return toast('请选择要邀请的好友。',true);
+  return submit('room/start',{mode,topic:data.topic,limit:+data.limit,users:f.getAll('users')},res=>go('messages',res.id));
+ }
+ if(id==='chat-send'||id==='assistant-send'){
+  if(!data.text.trim())return;
+  const chat=id==='chat-send';
+  const dest=page+active;
+  return submit(chat?'room/say':'assistant',chat?{id:active,text:data.text}:data,res=>{
+   drafts.delete(dest);form.reset();scrollMessages();if(res.changed)toast('授权设置已更新。');
+  });
+ }
+ if(id==='settings-form'){
+  const {nick,bot,style,avatar,bio}=data;
+  const profile={};
+  for(const k of Object.keys(fields))profile[k]={value:data[k],mode:data[k+'-mode']||'private'};
+  const topics=data.topics.split(/[,，、;\n；]/).map(t=>t.trim()).filter(Boolean);
+  return submit('settings',{nick,bot,style,avatar,bio,rate:+data.rate,version:+form.dataset.version,profile,topics},()=>{draw();toast('设置已保存')});
+ }
 }
-document.addEventListener('click',event=>{
- const b=event.target.closest('button');if(!b||b.disabled||b.type==='submit'&&b.form)return;
- const d=b.dataset;
- act(async()=>{
- if(d.nav)navigate(d.nav);
- else if(b.closest('#room'))await RoomUI.click(b);
- else if(d.action==='guide')showGuide();
- else if(d.action==='reset'){
- if(confirm('恢复默认授权和防骚扰设置，并清空本次对话、会议和所有待确认请求？')){
-  await api('reset',{});
-  drafts.clear();privacy=blankPrivacy();RoomUI.reset();page='chat';peer=peers[0];history.replaceState(null,'','/');
-  s.chat=[];s.pending=[];render();window.scrollTo(0,0);
-  await refresh(true);toast('已恢复默认设置');
+function friendAction(dataset){
+ const action=dataset.friend,uid=dataset.uid;
+ if(action==='more'){
+  const person=state.friends.find(c=>c.id===uid);
+  return openModal('管理好友',`<div class="row">${avatar(person.avatar)}<div><strong>${esc(person.nick)}</strong><small>@${esc(person.handle)}</small></div></div>
+  <p>移除或拉黑后，双方正在进行的讨论将结束。</p><div class="row"><button class="light" data-friend="remove" data-uid="${esc(uid)}">移除好友</button><button class="primary" data-friend="block" data-uid="${esc(uid)}">拉黑</button></div>`);
  }
+ if(action==='duo')return newRoom(uid);
+ if(action==='chat'){
+  const existing=state.rooms.find(r=>r.mode==='chat'&&peer(r)?.id===uid&&r.status==='running');
+  if(existing)return go('messages',existing.id);
+  return submit('room/start',{mode:'chat',users:[uid],limit:3,topic:''},res=>go('messages',res.id));
  }
- else if(d.group){privacy.group=d.group;privacy.query='';$('#field-filter').value='';updateTable()}
- else if(d.showFields){showFields(d.showFields.split(','));$('.fields').scrollIntoView({block:'nearest'})}
- else if(d.suggest!==undefined){
-  const entry=$('#privacy-entry');privacy.draft=entry.value=suggested[Number(d.suggest)];entry.focus();
+ if(['remove','block'].includes(action)&&!confirm(action==='block'?'确定拉黑该账号？':'确定移除好友？'))return;
+ return submit('friend/'+action,{uid},()=>{closeModal();toast(({accept:'已成为好友',decline:'申请已处理',block:'已拉黑',remove:'已移除好友',unblock:'已解除拉黑'})[action])});
+}
+function download(){
+ const r=room(),lines=['豚豚 · '+modes[r.mode],r.topic,'','讨论纪要',r.summary];
+ if(r.decisions.length)lines.push('','我的决定',...r.decisions.map(d=>kinds[d.kind]+' · '+verdict[d.status]));
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\n')],{type:'text/plain;charset=utf-8'}));
+ link.download='豚豚讨论纪要.txt';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000);
+}
+async function click(btn){
+ const d=btn.dataset;
+ if(d.home!==undefined){location.href="/";return}
+ if(d.auth)return auth(d.auth==='register');
+ if(d.pw!==undefined){
+  const field=btn.previousElementSibling;
+  field.type=field.type==='password'?'text':'password';
+  btn.setAttribute('aria-label',field.type==='password'?'显示密码':'隐藏密码');
+  btn.innerHTML=icon(field.type==='password'?'show':'hide');return;
  }
- else if(d.mode){
-  const top=$('#field-list').scrollTop;
-  await api('mode',{key:d.key,mode:d.mode});await refresh();$('#field-list').scrollTop=top;
-  toast('授权设置已生效');
+ if(d.avatar){$('input[name=avatar]',btn.form).value=d.avatar;all('[data-avatar]',btn.form).forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));return}
+ if(d.page||d.jump){saveDraft();go(d.page||d.jump);fillDraft();return}
+ if(d.room){saveDraft();go('messages',d.room);fillDraft();return}
+ if(d.close!==undefined)return closeModal();
+ if(d.create!==undefined||btn.id==='new-room')return newRoom();
+ if(d.mode){
+  all('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(btn===b)));
+  updateSelection();return;
  }
- else if(d.yes||d.no){await post('decide',{id:d.yes||d.no,approve:!!d.yes},d.yes?'仅发送了预览中的回复':'已拒绝本次请求')}
- else if(d.block){const blocked=!s.blocked.includes(d.block);await post('block',{peer:d.block,blocked},blocked?'已拉黑该联系人':'已解除拉黑')}
- else if(d.remove!==undefined){await configure(s.topics.filter((_,i)=>i!==Number(d.remove)))}
- });
+ if(d.friend)return friendAction(d);
+ if(d.action){
+  if(d.action==='end'&&!confirm('提前结束本场讨论？尚未确认的申请将失效。'))return;
+  return submit('room/'+d.action,{id:active},()=>{if(d.action==='decline')go('messages')});
+ }
+ if(d.decision)return submit('room/decide',{id:d.rid,ticket:d.tid,approve:d.decision==='approve'},()=>toast('你的决定已提交'));
+ if(d.view){view=d.view;draw();return}
+ if(d.download!==undefined)return download();
+ if(d.idea!==undefined){const box=$('#assistant-send textarea');if(box){box.value=btn.textContent;box.focus()}return}
+ if(d.copy!==undefined){
+  try{await navigator.clipboard.writeText(me().handle);toast('已复制账号')}catch{prompt('复制你的账号',me().handle)}
+  return;
+ }
+ if(btn.id==='logout'){if(confirm('确定退出当前账号？'))return submit('logout',{});return}
+ if(btn.id==='clear-assistant'){if(confirm('清空私人助手对话？已修改的授权不会恢复。'))return submit('assistant/clear',{},()=>toast('已清空私人对话'));return}
+ if(btn.id==="change-password"&&state.demo)return toast("体验身份没有密码。");
+ if(btn.id==='change-password')return openModal('修改密码',`<form id="password-form">${password('oldPassword','当前密码','current-password')}${password('newPassword','新密码','new-password')}<small>修改成功后，其他设备将退出登录。</small><button type="submit" class="primary large">确认修改</button></form>`);
+}
+document.addEventListener('submit',e=>{e.preventDefault();if(!posting)onForm(e.target)});
+document.addEventListener('click',e=>{
+ const btn=e.target.closest('button');
+ if(!btn||(btn.form&&btn.type==='submit'))return;
+ if(posting){e.preventDefault();return}
+ click(btn).catch(()=>toast('操作未完成，请刷新后重试。',true));
 });
-document.addEventListener('input',e=>{
- if(e.target.closest('#room'))RoomUI.input(e.target);
- if(e.target.id==='entry')drafts.set(peer,e.target.value);
- if(e.target.id==='privacy-entry')privacy.draft=e.target.value;
- if(e.target.id==='field-filter'){privacy.query=e.target.value;updateTable()}
-});
-document.addEventListener('change',e=>{
- if(e.target.closest('#room'))return RoomUI.input(e.target);
- if(e.target.id!=='peer')return;
- const select=e.target,target=select.value,entry=$('#entry');
- // Keep the current name and history together until the next contact loads.
- select.value=peer;
- if(busy||target===peer)return;
- act(async()=>{
-  select.disabled=true;entry.readOnly=true;
-  try{await refresh(true,target)}
-  finally{select.disabled=false;entry.readOnly=false}
- });
-});
-document.addEventListener('submit',e=>{
- e.preventDefault();
- const id=e.target.id;
- act(async()=>{
- if(e.target.closest('#room'))return RoomUI.submit(id);
- if(id==='send')await send($('#entry').value);
- if(id==='privacy-form')await talkPrivacy();
- if(id==='rate')await configure(s.topics,Number($('#limit').value),Number($('#window').value));
- if(id==='topic')await configure([...s.topics,$('#newtopic').value.trim()]);
- });
-});
+document.addEventListener('change',e=>{if(e.target.name==='users')updateSelection(e.target)});
 document.addEventListener('keydown',e=>{
- if(e.target.id==='room-entry'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();e.target.form.requestSubmit()}
- if(e.target.id==='entry'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#send').requestSubmit()}
- if(e.target.id==='privacy-entry'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#privacy-form').requestSubmit()}
+ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.target.matches('.composer textarea')){
+  e.preventDefault();if(!posting)e.target.form.requestSubmit();
+ }
 });
-refresh(true).then(()=>{
- if(s.owner&&!openRoom&&firstVisit())showGuide();
- setInterval(()=>{timers();if(!busy&&!document.hidden)refresh().catch(()=>toast('本地服务已断开，请检查启动窗口。',true))},1100);
- document.addEventListener('visibilitychange',()=>{if(!busy&&!document.hidden)refresh().catch(()=>{})});
-}).catch(err=>{$('#app').innerHTML=`<div class="loading">${esc(err.message)} 请重新打开启动窗口中的网址。</div>`});
+let offline=false,polling=false;
+async function poll(){
+ if(posting||polling)return;polling=true;
+ try{await refresh();offline=false}
+ catch{
+  if(!state)root.innerHTML='<div class="loader">暂时没有连接到服务，正在重试…</div>';
+  else if(!offline)toast('连接中断，正在重试…',true);
+  offline=true;
+ }finally{polling=false}
+}
+setInterval(()=>{timers();if(!document.hidden)poll()},1400);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+poll();
+
+
+
